@@ -1,0 +1,72 @@
+/* Global accessibility styles */
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* High contrast mode */
+body.high-contrast {
+  background-color: #000 !important;
+  color: #fff !important;
+}
+
+body.high-contrast .MuiCard-root {
+  background-color: #1a1a1a !important;
+  color: #fff !important;
+  border: 2px solid #fff !important;
+}
+
+body.high-contrast .MuiButton-outlined {
+  border-color: #fff !important;
+  color: #fff !important;
+}
+
+body.high-contrast .MuiButton-outlined:hover {
+  background-color: #fff !important;
+  color: #000 !important;
+}
+
+body.high-contrast .MuiTypography-colorTextSecondary {
+  color: #ccc !important;
+}
+
+/* Focus styles for accessibility */
+.MuiButton-root:focus,
+.MuiTextField-root:focus-within,
+.MuiCard-root:focus-within {
+  outline: 3px solid #1976d2;
+  outline-offset: 2px;
+}
+
+/* Large text adjustments */
+body.large-text {
+  font-size: 120%;
+}
+
+body.large-text .MuiTypography-h4 {
+  font-size: 2.5rem;
+}
+
+body.large-text .MuiTypography-h5 {
+  font-size: 1.8rem;
+}
+
+body.large-text .MuiTypography-h6 {
+  font-size: 1.4rem;
+}
+
+/* Skip link for screen readers */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 6px;
+  background: #1976d2;
+  color: white;
+  padding: 8px;
+  text-decoration: none;
+  border-radius: 4px;
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  top: 6px;
+}
