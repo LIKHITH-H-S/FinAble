@@ -207,7 +207,7 @@ const LandingPage = () => {
       <AppBar
         position="fixed"
         elevation={0}
-        className="glass"
+        className="appbar-glass"
         sx={{
           borderRadius: 0,
           '&:hover': {
@@ -222,9 +222,9 @@ const LandingPage = () => {
             component="div"
             sx={{
               flexGrow: 1,
-              fontWeight: 700
+              fontWeight: 800,
+              color: '#ffffff'
             }}
-            className="gradient-text-primary"
           >
             FinAble
           </Typography>
@@ -279,12 +279,9 @@ const LandingPage = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 3,
-                  fontWeight: 800,
-                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                  backgroundClip: 'text',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  textShadow: '0 4px 8px rgba(102, 126, 234, 0.3)',
+                  fontWeight: 900,
+                  color: '#ffffff',
+                  textShadow: '0 4px 10px rgba(0, 0, 0, 0.35)',
                   animation: 'titleFloat 3s ease-in-out infinite'
                 }}
               >
@@ -306,14 +303,14 @@ const LandingPage = () => {
                   fontSize: preferences.fontSize === 'large' ? '2.2rem' : '1.7rem',
                   maxWidth: 900,
                   mx: 'auto',
-                  fontWeight: 400,
-                  color: '#4a5568',
+                  fontWeight: 500,
+                  color: 'rgba(255,255,255,0.95)',
                   lineHeight: 1.3,
-                  opacity: 0.9,
+                  textShadow: '0 2px 6px rgba(0,0,0,0.35)',
                   animation: 'subtitleFadeIn 2s ease-out 0.5s both'
                 }}
               >
-                Revolutionary <Box component="span" sx={{ color: '#667eea', fontWeight: 600 }}>accessible banking</Box> for <strong>everyone</strong>, designed with ❤️ for differently-abled users
+                Revolutionary <Box component="span" sx={{ color: 'rgba(255,255,255,1)', fontWeight: 700 }}>accessible banking</Box> for <strong style={{ color: '#ffffff' }}>everyone</strong>, designed with ❤️ for differently-abled users
               </Typography>
             </Box>
 
@@ -359,7 +356,7 @@ const LandingPage = () => {
                   }
                 }}
               >
-                Get Started Free
+                Get started free
               </Button>
               <Button
                 variant="outlined"
@@ -406,7 +403,7 @@ const LandingPage = () => {
                   }
                 }}
               >
-                Sign In
+                Sign in
               </Button>
             </Box>
 
@@ -417,20 +414,20 @@ const LandingPage = () => {
               alignItems: 'center',
               gap: 4,
               mt: 4,
-              opacity: 0.8,
+              opacity: 0.95,
               animation: 'trustFadeIn 2s ease-out 1s both'
             }}>
               <Box sx={{ textAlign: 'center' }}>
-                <Typography variant="h4" sx={{ fontWeight: 700, color: '#2d3748' }}>10K+</Typography>
-                <Typography variant="body2" sx={{ color: '#718096' }}>Happy Users</Typography>
+                <Typography variant="h4" sx={{ fontWeight: 800, color: '#ffffff' }}>10K+</Typography>
+                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.9)' }}>Happy Users</Typography>
               </Box>
               <Box sx={{ textAlign: 'center' }}>
-                <Typography variant="h4" sx={{ fontWeight: 700, color: '#2d3748' }}>50+</Typography>
-                <Typography variant="body2" sx={{ color: '#718096' }}>Partner Banks</Typography>
+                <Typography variant="h4" sx={{ fontWeight: 800, color: '#ffffff' }}>50+</Typography>
+                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.9)' }}>Partner Banks</Typography>
               </Box>
               <Box sx={{ textAlign: 'center' }}>
-                <Typography variant="h4" sx={{ fontWeight: 700, color: '#2d3748' }}>24/7</Typography>
-                <Typography variant="body2" sx={{ color: '#718096' }}>Support</Typography>
+                <Typography variant="h4" sx={{ fontWeight: 800, color: '#ffffff' }}>24/7</Typography>
+                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.9)' }}>Support</Typography>
               </Box>
             </Box>
           </Box>
@@ -459,17 +456,7 @@ const LandingPage = () => {
                     height: '100%',
                     position: 'relative',
                     overflow: 'hidden',
-                    background: 'rgba(255, 255, 255, 0.9)',
-                    backdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(255, 255, 255, 0.3)',
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
-                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                    '&:hover': {
-                      background: 'rgba(255, 255, 255, 0.95)',
-                      transform: 'translateY(-4px)',
-                      boxShadow: '0 20px 40px rgba(0, 0, 0, 0.12)',
-                      border: '1px solid rgba(255, 255, 255, 0.4)',
-                    }
+                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
                   }}
                 >
                   <CardContent sx={{ flexGrow: 1, textAlign: 'center', p: 4 }}>
@@ -481,7 +468,7 @@ const LandingPage = () => {
                         background: 'rgba(255, 255, 255, 0.9)',
                         backdropFilter: 'blur(16px)',
                         border: '1px solid rgba(255, 255, 255, 0.3)',
-                        color: '#2d3748',
+                        color: '#1e293b',
                         width: 80,
                         height: 80,
                         display: 'flex',
@@ -541,8 +528,8 @@ const LandingPage = () => {
             sx={{
               mb: 6,
               fontSize: preferences.fontSize === 'large' ? '2.5rem' : '2rem',
-              fontWeight: 600,
-              color: '#2d3748'
+              fontWeight: 700,
+              color: '#ffffff'
             }}
           >
             What Our Users Say
@@ -578,15 +565,7 @@ const LandingPage = () => {
                   sx={{
                     height: '100%',
                     position: 'relative',
-                    background: 'rgba(255, 255, 255, 0.95)',
-                    backdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(255, 255, 255, 0.3)',
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
-                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                    '&:hover': {
-                      transform: 'translateY(-4px)',
-                      boxShadow: '0 20px 40px rgba(0, 0, 0, 0.12)',
-                    }
+                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
                   }}
                 >
                   <CardContent sx={{ p: 4, textAlign: 'center' }}>
@@ -596,7 +575,7 @@ const LandingPage = () => {
                         width: 80,
                         height: 80,
                         borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #667eea, #764ba2)',
+                        background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -625,7 +604,7 @@ const LandingPage = () => {
                         fontSize: preferences.fontSize === 'large' ? '1.1rem' : '1rem',
                         lineHeight: 1.6,
                         fontStyle: 'italic',
-                        color: '#4a5568'
+                        color: 'rgba(255,255,255,0.9)'
                       }}
                     >
                       "{testimonial.content}"
@@ -638,7 +617,7 @@ const LandingPage = () => {
                         sx={{
                           fontSize: preferences.fontSize === 'large' ? '1.2rem' : '1.1rem',
                           fontWeight: 600,
-                          color: '#2d3748',
+                          color: '#ffffff',
                           mb: 1
                         }}
                       >
@@ -647,7 +626,7 @@ const LandingPage = () => {
                       <Typography
                         variant="body2"
                         sx={{
-                          color: '#718096',
+                          color: 'rgba(255,255,255,0.8)',
                           fontSize: preferences.fontSize === 'large' ? '1rem' : '0.9rem'
                         }}
                       >
@@ -694,7 +673,7 @@ const LandingPage = () => {
                 minWidth: 250,
                 py: 2,
                 fontSize: preferences.fontSize === 'large' ? '1.2rem' : '1rem',
-                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                 borderRadius: 3,
                 position: 'relative',
                 overflow: 'hidden',
@@ -721,18 +700,18 @@ const LandingPage = () => {
         <Container maxWidth="lg">
           <Grid container spacing={4}>
             <Grid item xs={12} sm={6} md={3}>
-              <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: '#2d3748' }}>
+              <Typography variant="h6" gutterBottom sx={{ fontWeight: 700, color: '#ffffff' }}>
                 FinAble
               </Typography>
-              <Typography variant="body2" sx={{ opacity: 0.8, color: '#4a5568' }}>
+              <Typography variant="body2" sx={{ opacity: 0.9, color: 'rgba(255,255,255,0.9)' }}>
                 Making digital banking accessible to everyone, regardless of ability. Built with love and innovation.
               </Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={3}>
-              <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: '#2d3748' }}>
+              <Typography variant="h6" gutterBottom sx={{ fontWeight: 700, color: '#ffffff' }}>
                 Features
               </Typography>
-              <Typography variant="body2" sx={{ opacity: 0.8, color: '#4a5568' }}>
+              <Typography variant="body2" sx={{ opacity: 0.9, color: 'rgba(255,255,255,0.9)' }}>
                 • Visual Assistance<br />
                 • Mobility Assistance<br />
                 • Elderly Assistance<br />
@@ -740,10 +719,10 @@ const LandingPage = () => {
               </Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={3}>
-              <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: '#2d3748' }}>
+              <Typography variant="h6" gutterBottom sx={{ fontWeight: 700, color: '#ffffff' }}>
                 Support
               </Typography>
-              <Typography variant="body2" sx={{ opacity: 0.8, color: '#4a5568' }}>
+              <Typography variant="body2" sx={{ opacity: 0.9, color: 'rgba(255,255,255,0.9)' }}>
                 • Help Center<br />
                 • Contact Us<br />
                 • Accessibility Guide<br />
@@ -751,10 +730,10 @@ const LandingPage = () => {
               </Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={3}>
-              <Typography variant="h6" gutterBottom sx={{ fontWeight: 600, color: '#2d3748' }}>
+              <Typography variant="h6" gutterBottom sx={{ fontWeight: 700, color: '#ffffff' }}>
                 Partners
               </Typography>
-              <Typography variant="body2" sx={{ opacity: 0.8, color: '#4a5568' }}>
+              <Typography variant="body2" sx={{ opacity: 0.9, color: 'rgba(255,255,255,0.9)' }}>
                 • Banking Partners<br />
                 • NGO Collaborations<br />
                 • Accessibility Organizations
@@ -789,15 +768,10 @@ const LandingPage = () => {
         maxWidth="sm"
         fullWidth
         PaperProps={{
-          className: 'glass-dialog',
-          sx: {
-            background: 'rgba(255, 255, 255, 0.95)',
-            backdropFilter: 'blur(20px)',
-            border: '1px solid rgba(255, 255, 255, 0.3)',
-          }
+          className: 'glass-dialog'
         }}
       >
-        <DialogTitle sx={{ fontWeight: 600, color: '#2d3748' }}>
+        <DialogTitle sx={{ fontWeight: 700, color: '#ffffff' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <Help sx={{ color: '#667eea' }} />
             Help & Contact Information
@@ -805,7 +779,7 @@ const LandingPage = () => {
         </DialogTitle>
         <DialogContent>
           <Box sx={{ py: 2 }}>
-            <Typography variant="h6" gutterBottom sx={{ color: '#2d3748', fontWeight: 600 }}>
+            <Typography variant="h6" gutterBottom sx={{ color: '#ffffff', fontWeight: 700 }}>
               Get in Touch
             </Typography>
             <Box sx={{ mb: 3 }}>
@@ -820,7 +794,7 @@ const LandingPage = () => {
               </Typography>
             </Box>
 
-            <Typography variant="h6" gutterBottom sx={{ color: '#2d3748', fontWeight: 600 }}>
+            <Typography variant="h6" gutterBottom sx={{ color: '#ffffff', fontWeight: 700 }}>
               Support Options
             </Typography>
             <Box sx={{ mb: 2 }}>
@@ -857,15 +831,10 @@ const LandingPage = () => {
         maxWidth="md"
         fullWidth
         PaperProps={{
-          className: 'glass-dialog',
-          sx: {
-            background: 'rgba(255, 255, 255, 0.95)',
-            backdropFilter: 'blur(20px)',
-            border: '1px solid rgba(255, 255, 255, 0.3)',
-          }
+          className: 'glass-dialog'
         }}
       >
-        <DialogTitle sx={{ fontWeight: 600, color: '#2d3748' }}>
+        <DialogTitle sx={{ fontWeight: 700, color: '#ffffff' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <Info sx={{ color: '#667eea' }} />
             About FinAble
@@ -873,14 +842,14 @@ const LandingPage = () => {
         </DialogTitle>
         <DialogContent>
           <Box sx={{ py: 2 }}>
-            <Typography variant="h6" gutterBottom sx={{ color: '#2d3748', fontWeight: 600 }}>
+            <Typography variant="h6" gutterBottom sx={{ color: '#ffffff', fontWeight: 700 }}>
               Our Mission
             </Typography>
             <Typography variant="body1" sx={{ mb: 3 }}>
               FinAble is revolutionizing digital banking by making it accessible to everyone, regardless of their abilities. We believe that financial services should be inclusive, intuitive, and empowering for all users.
             </Typography>
 
-            <Typography variant="h6" gutterBottom sx={{ color: '#2d3748', fontWeight: 600 }}>
+            <Typography variant="h6" gutterBottom sx={{ color: '#ffffff', fontWeight: 700 }}>
               What We Offer
             </Typography>
             <Box sx={{ mb: 3 }}>
@@ -898,10 +867,10 @@ const LandingPage = () => {
               </Typography>
             </Box>
 
-            <Typography variant="h6" gutterBottom sx={{ color: '#2d3748', fontWeight: 600 }}>
+            <Typography variant="h6" gutterBottom sx={{ color: '#ffffff', fontWeight: 700 }}>
               Technology Partners
             </Typography>
-            <Typography variant="body2">
+            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.9)' }}>
               Built with cutting-edge accessibility technologies and AI-powered assistance features.
               Compatible with all major screen readers and assistive devices.
             </Typography>

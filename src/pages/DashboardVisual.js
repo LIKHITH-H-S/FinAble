@@ -465,7 +465,7 @@ const DashboardVisual = () => {
 
   const handleMyProfile = () => {
     setProfileMenuAnchor(null);
-    // Navigate to profile page or show profile info
+    navigate('/profile');
   };
 
   const handleLogoutClick = () => {
@@ -521,7 +521,8 @@ const DashboardVisual = () => {
           right: 0,
           bottom: 0,
           zIndex: -1,
-          opacity: 0.2
+          opacity: 0.2,
+          display: 'none'
         }}
       >
         <Box
@@ -551,7 +552,7 @@ const DashboardVisual = () => {
       </Box>
 
       {/* App Bar */}
-      <AppBar position="static" elevation={0} className="glass" sx={{
+      <AppBar position="static" elevation={0} className="appbar-glass" sx={{
         borderRadius: 0,
         '& .MuiIconButton-root:hover': {
           backgroundColor: 'transparent'
@@ -562,26 +563,13 @@ const DashboardVisual = () => {
             variant="h6"
             sx={{
               flexGrow: 1,
-              fontWeight: 700
+              fontWeight: 800,
+              color: '#ffffff'
             }}
-            className="gradient-text-primary"
           >
             FinAble
           </Typography>
           <Box sx={{ display: 'flex', gap: 1 }}>
-            <IconButton
-              className={`glass-accessibility-toggle ${preferences.ttsEnabled ? 'active' : ''}`}
-              onClick={toggleTTS}
-              aria-label="Toggle text to speech"
-              sx={{
-                borderRadius: 0,
-                '&:hover': {
-                  backgroundColor: 'transparent'
-                }
-              }}
-            >
-              <VolumeUp />
-            </IconButton>
             <IconButton
               className="glass-accessibility-toggle"
               onClick={handleProfileMenuOpen}
@@ -624,7 +612,7 @@ const DashboardVisual = () => {
         </MenuItem>
       </Menu>
 
-      <Container maxWidth="lg" sx={{ mt: 4, pb: 12 }}>
+      <Container maxWidth="lg" sx={{ display: 'none' }}>
         {/* Visual Assistance Status */}
         <Box sx={{
           mb: 4,
@@ -847,7 +835,7 @@ const DashboardVisual = () => {
 
       {/* Send Money Dialog */}
       <Dialog
-        open={quickActionsOpen}
+        open={false}
         onClose={() => setQuickActionsOpen(false)}
         maxWidth="sm"
         fullWidth

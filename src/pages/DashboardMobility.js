@@ -165,7 +165,7 @@ const DashboardMobility = () => {
 
   const handleMyProfile = () => {
     setProfileMenuAnchor(null);
-    // Navigate to profile page or show profile info
+    navigate('/profile');
   };
 
   const handleLogoutClick = () => {
@@ -222,7 +222,7 @@ const DashboardMobility = () => {
       </Box>
 
       {/* App Bar */}
-      <AppBar position="static" elevation={0} className="glass" sx={{
+      <AppBar position="static" elevation={0} className="appbar-glass" sx={{
         borderRadius: 0,
         '& .MuiIconButton-root:hover': {
           backgroundColor: 'transparent'

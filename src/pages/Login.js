@@ -79,15 +79,20 @@ const Login = () => {
       setSuccess(true);
       speak("Login successful! Welcome back to FinAble.");
 
-      // Store user data in localStorage
-      const userData = {
-        name: formData.email.split('@')[0], // Use email prefix as name for demo
+      // Store user data in localStorage while preserving existing signup info
+      const existing = (() => {
+        try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; }
+      })();
+      const fallbackName = (formData.email || '').split('@')[0] || 'User';
+      const mergedUser = {
+        ...existing,
+        name: existing.name || fallbackName,
         email: formData.email,
-        phoneNumber: '9876543210', // Default phone for demo
-        upiId: `${formData.email.split('@')[0]}@finable`,
-        accessibilityMode: 'visual' // Default or from previous signup
+        phoneNumber: existing.phoneNumber || '9876543210',
+        upiId: existing.upiId || `${(existing.name || fallbackName).toLowerCase().replace(/\s+/g, '')}@finable`,
+        accessibilityMode: existing.accessibilityMode || 'visual'
       };
-      localStorage.setItem('user', JSON.stringify(userData));
+      localStorage.setItem('user', JSON.stringify(mergedUser));
 
       setTimeout(() => {
         navigate('/dashboard');

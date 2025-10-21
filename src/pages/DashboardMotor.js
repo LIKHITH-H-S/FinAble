@@ -212,7 +212,7 @@ const DashboardMotor = () => {
 
   const handleMyProfile = () => {
     setProfileMenuAnchor(null);
-    // Navigate to profile page or show profile info
+    navigate('/profile');
   };
 
   const handleLogoutClick = () => {
@@ -269,7 +269,7 @@ const DashboardMotor = () => {
       </Box>
 
       {/* App Bar */}
-      <AppBar position="static" elevation={0} className="glass" sx={{
+      <AppBar position="static" elevation={0} className="appbar-glass" sx={{
         borderRadius: 0,
         '& .MuiIconButton-root:hover': {
           backgroundColor: 'transparent'
@@ -280,9 +280,9 @@ const DashboardMotor = () => {
             variant="h6"
             sx={{
               flexGrow: 1,
-              fontWeight: 700
+              fontWeight: 800,
+              color: '#ffffff'
             }}
-            className="gradient-text-primary"
           >
             FinAble
           </Typography>
@@ -323,13 +323,8 @@ const DashboardMotor = () => {
         open={Boolean(profileMenuAnchor)}
         onClose={handleProfileMenuClose}
         PaperProps={{
-          sx: {
-            background: 'rgba(255, 255, 255, 0.9)',
-            backdropFilter: 'blur(16px)',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            borderRadius: 2,
-            mt: 1
-          }
+          className: 'glass-dialog',
+          sx: { mt: 1 }
         }}
       >
         <MenuItem onClick={handleMyProfile}>
@@ -348,7 +343,7 @@ const DashboardMotor = () => {
           <Typography variant="h4" gutterBottom sx={{ color: '#10b981', fontSize: '2rem', fontWeight: 800 }}>
             🎤 Voice & Motion Control
           </Typography>
-          <Typography variant="h6" sx={{ mb: 3, fontSize: '1.4rem', lineHeight: 1.6, color: '#1f2937' }}>
+          <Typography variant="h6" sx={{ mb: 3, fontSize: '1.4rem', lineHeight: 1.6, color: 'rgba(255,255,255,0.9)' }}>
             Hi {user.name}, welcome to FinAble! Use voice commands or gestures for easy control without clicking.
           </Typography>
 
@@ -635,12 +630,7 @@ const DashboardMotor = () => {
         maxWidth="sm"
         fullWidth
         PaperProps={{
-          sx: {
-            background: 'rgba(255, 255, 255, 0.9)',
-            backdropFilter: 'blur(16px)',
-            borderRadius: 4,
-            border: '1px solid rgba(255, 255, 255, 0.2)'
-          }
+          className: 'glass-dialog'
         }}
       >
         <DialogTitle sx={{ pb: 1 }}>

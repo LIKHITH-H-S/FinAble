@@ -177,7 +177,7 @@ const SignUp = () => {
                 error={!!errors.fullName}
                 helperText={errors.fullName}
                 InputProps={{
-                  startAdornment: <Person sx={{ mr: 1, color: 'text.secondary' }} />
+                  startAdornment: <Person sx={{ mr: 1, color: '#1e293b' }} />
                 }}
                 aria-label="Full name"
                 className="glass-input"
@@ -207,7 +207,7 @@ const SignUp = () => {
                 error={!!errors.phoneNumber}
                 helperText={errors.phoneNumber}
                 InputProps={{
-                  startAdornment: <Phone sx={{ mr: 1, color: 'text.secondary' }} />
+                  startAdornment: <Phone sx={{ mr: 1, color: '#1e293b' }} />
                 }}
                 aria-label="Phone number"
                 className="glass-input"
@@ -238,7 +238,7 @@ const SignUp = () => {
                 error={!!errors.email}
                 helperText={errors.email}
                 InputProps={{
-                  startAdornment: <Email sx={{ mr: 1, color: 'text.secondary' }} />
+                  startAdornment: <Email sx={{ mr: 1, color: '#1e293b' }} />
                 }}
                 aria-label="Email address"
                 className="glass-input"
@@ -269,7 +269,7 @@ const SignUp = () => {
                 error={!!errors.password}
                 helperText={errors.password}
                 InputProps={{
-                  startAdornment: <Lock sx={{ mr: 1, color: 'text.secondary' }} />
+                  startAdornment: <Lock sx={{ mr: 1, color: '#1e293b' }} />
                 }}
                 aria-label="Password"
                 className="glass-input"
@@ -300,7 +300,7 @@ const SignUp = () => {
                 error={!!errors.confirmPassword}
                 helperText={errors.confirmPassword}
                 InputProps={{
-                  startAdornment: <Lock sx={{ mr: 1, color: 'text.secondary' }} />
+                  startAdornment: <Lock sx={{ mr: 1, color: '#1e293b' }} />
                 }}
                 aria-label="Confirm password"
                 className="glass-input"
@@ -439,15 +439,10 @@ const SignUp = () => {
                       height: '100%',
                       cursor: 'pointer',
                       position: 'relative',
-                      background: formData.accessibilityMode === option.id ? option.bgColor : 'rgba(255, 255, 255, 0.9)',
-                      border: formData.accessibilityMode === option.id ? `2px solid ${option.borderColor}` : '1px solid rgba(255, 255, 255, 0.3)',
-                      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
+                      border: formData.accessibilityMode === option.id ? `2px solid ${option.borderColor}` : '1px solid rgba(255, 255, 255, 0.28)',
                       transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                       '&:hover': {
-                        background: option.bgColor,
-                        transform: 'translateY(-4px)',
-                        boxShadow: '0 12px 40px rgba(0, 0, 0, 0.12)',
-                        border: `2px solid ${option.borderColor}`,
+                        transform: 'translateY(-4px)'
                       }
                     }}
                   >
@@ -481,8 +476,8 @@ const SignUp = () => {
                         gutterBottom
                         sx={{
                           fontSize: preferences.fontSize === 'large' ? '1.2rem' : '1.1rem',
-                          fontWeight: 600,
-                          color: option.color
+                          fontWeight: 700,
+                          color: '#ffffff'
                         }}
                       >
                         {option.title}
@@ -492,7 +487,7 @@ const SignUp = () => {
                         sx={{
                           fontSize: preferences.fontSize === 'large' ? '1rem' : '0.9rem',
                           lineHeight: 1.5,
-                          color: '#4a5568'
+                          color: 'rgba(255,255,255,0.9)'
                         }}
                       >
                         {option.description}
@@ -570,24 +565,30 @@ const SignUp = () => {
               gutterBottom
               sx={{
                 fontSize: preferences.fontSize === 'large' ? '2.5rem' : '2rem',
-                fontWeight: 700
+                fontWeight: 800,
+                color: '#ffffff'
               }}
-              className="gradient-text-primary"
             >
               Create Your FinAble Account
             </Typography>
-            <Typography variant="body1" color="text.secondary">
+            <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.9)' }}>
               Join the accessible banking revolution
             </Typography>
           </Box>
 
-          <Stepper activeStep={activeStep} sx={{ mb: 4 }}>
+          <Stepper activeStep={activeStep} sx={{ mb: 4, color: '#ffffff',
+            '& .MuiStepIcon-root': { color: 'rgba(255,255,255,0.6)' },
+            '& .MuiStepIcon-root.Mui-active': { color: '#ffffff' },
+            '& .MuiStepIcon-root.Mui-completed': { color: '#10b981' },
+            '& .MuiStepConnector-line': { borderColor: 'rgba(255,255,255,0.3)' }
+          }}>
             {steps.map((label) => (
               <Step key={label}>
                 <StepLabel sx={{
                   '& .MuiStepLabel-label': {
                     fontSize: preferences.fontSize === 'large' ? '1.1rem' : '1rem',
-                    fontWeight: 500
+                    fontWeight: 600,
+                    color: '#ffffff'
                   }
                 }}>
                   {label}
@@ -600,7 +601,7 @@ const SignUp = () => {
             {loading && (
               <Box sx={{ mb: 3 }}>
                 <LinearProgress sx={{ borderRadius: 2 }} />
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                <Typography variant="body2" sx={{ mt: 1, color: 'rgba(255,255,255,0.8)' }}>
                   Creating your account...
                 </Typography>
               </Box>
