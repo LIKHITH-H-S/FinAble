@@ -344,21 +344,63 @@ const DashboardMotor = () => {
 
       <Container maxWidth="lg" sx={{ mt: 4, pb: 8 }}>
         {/* Motor Assistance Status */}
-        <Box sx={{ mb: 3, p: 3, bgcolor: 'rgba(16, 185, 129, 0.1)', borderRadius: 2 }}>
-          <Typography variant="h6" gutterBottom sx={{ color: 'success.main' }}>
-            🎤 Voice Commands Active
+        <Box sx={{ mb: 4, p: 4, bgcolor: 'rgba(16, 185, 129, 0.15)', borderRadius: 3, border: '2px solid #10b981' }}>
+          <Typography variant="h4" gutterBottom sx={{ color: '#10b981', fontSize: '2rem', fontWeight: 800 }}>
+            🎤 Voice & Motion Control
           </Typography>
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            Hi {user.name}, welcome to FinAble! Use voice commands for easy access. Say "send money" to transfer funds or "balance" to check your account.
+          <Typography variant="h6" sx={{ mb: 3, fontSize: '1.4rem', lineHeight: 1.6, color: '#1f2937' }}>
+            Hi {user.name}, welcome to FinAble! Use voice commands or gestures for easy control without clicking.
           </Typography>
-          <Button
-            variant="outlined"
-            onClick={startVoiceRecognition}
-            disabled={isListening}
-            sx={{ mr: 2 }}
-          >
-            {isListening ? 'Listening...' : 'Start Voice Command'}
-          </Button>
+
+          <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', mb: 3 }}>
+            <Chip
+              label="🎙️ Voice Commands"
+              sx={{
+                bgcolor: 'rgba(16, 185, 129, 0.2)',
+                color: '#10b981',
+                fontSize: '1rem',
+                py: 1.5,
+                px: 2,
+                borderRadius: 2,
+                fontWeight: 600
+              }}
+            />
+            <Chip
+              label="👆 Gesture Navigation"
+              sx={{
+                bgcolor: 'rgba(16, 185, 129, 0.2)',
+                color: '#10b981',
+                fontSize: '1rem',
+                py: 1.5,
+                px: 2,
+                borderRadius: 2,
+                fontWeight: 600
+              }}
+            />
+            <Chip
+              label="🎯 Large Touch Areas"
+              sx={{
+                bgcolor: 'rgba(16, 185, 129, 0.2)',
+                color: '#10b981',
+                fontSize: '1rem',
+                py: 1.5,
+                px: 2,
+                borderRadius: 2,
+                fontWeight: 600
+              }}
+            />
+          </Box>
+
+          <Box sx={{
+            p: 3,
+            bgcolor: 'rgba(254, 240, 138, 0.4)',
+            borderRadius: 2,
+            border: '1px solid #fbbf24'
+          }}>
+            <Typography variant="body1" sx={{ color: '#92400e', fontSize: '1.1rem', fontWeight: 600 }}>
+              🎯 Say "send money" or "balance" for hands-free control. Large buttons make clicking easier.
+            </Typography>
+          </Box>
         </Box>
 
         {/* Quick Actions */}
@@ -375,7 +417,7 @@ const DashboardMotor = () => {
             ⚡ Quick Actions
           </Typography>
 
-          <Grid container spacing={3} sx={{ mb: 4 }}>
+          <Grid container spacing={4} sx={{ mb: 6 }}>
             <Grid item xs={12} sm={6} md={3}>
               <Card
                 className="glass-card"
@@ -384,13 +426,14 @@ const DashboardMotor = () => {
                   cursor: 'pointer',
                   position: 'relative',
                   overflow: 'hidden',
+                  minHeight: 280,
                   '&::before': {
                     content: '""',
                     position: 'absolute',
                     top: 0,
                     left: 0,
                     right: 0,
-                    height: 4,
+                    height: 6,
                     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
                   },
                   '&:hover': {
@@ -400,24 +443,24 @@ const DashboardMotor = () => {
                 }}
                 onClick={() => {
                   setQuickActionsOpen(true);
-                  speak("Opening send money dialog");
+                  // Voice feedback for motor users
                 }}
               >
-                <CardContent sx={{ textAlign: 'center', p: 3 }}>
+                <CardContent sx={{ textAlign: 'center', p: 4 }}>
                   <Box
                     sx={{
-                      mb: 3,
-                      p: 2,
+                      mb: 4,
+                      p: 3,
                       borderRadius: '50%',
                       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                       color: 'white',
-                      width: 70,
-                      height: 70,
+                      width: 110,
+                      height: 110,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       mx: 'auto',
-                      boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+                      boxShadow: '0 12px 40px rgba(0,0,0,0.2)',
                       transform: 'scale(1)',
                       transition: 'transform 0.3s ease',
                       '&:hover': {
@@ -425,28 +468,51 @@ const DashboardMotor = () => {
                       }
                     }}
                   >
-                    <Payment fontSize="large" />
+                    <Payment fontSize="large" sx={{ fontSize: '3.5rem' }} />
                   </Box>
                   <Typography
-                    variant="h6"
+                    variant="h4"
                     gutterBottom
                     sx={{
-                      fontSize: '1.3rem',
-                      fontWeight: 600
+                      fontSize: '1.6rem',
+                      fontWeight: 700,
+                      mb: 2
                     }}
                   >
-                    Send Money
+                    💸 Send Money
                   </Typography>
                   <Typography
-                    variant="body2"
+                    variant="body1"
                     color="text.secondary"
                     sx={{
-                      fontSize: '0.875rem',
-                      lineHeight: 1.4
+                      fontSize: '1.2rem',
+                      lineHeight: 1.6,
+                      mb: 3
                     }}
                   >
-                    Transfer money via UPI
+                    Say "send money" or click here<br />
+                    Voice command: "send money"
                   </Typography>
+                  <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
+                    <Chip
+                      label="🎙️ Voice Ready"
+                      size="small"
+                      sx={{
+                        bgcolor: 'rgba(16, 185, 129, 0.2)',
+                        color: '#10b981',
+                        fontSize: '0.8rem'
+                      }}
+                    />
+                    <Chip
+                      label="👆 Large Target"
+                      size="small"
+                      sx={{
+                        bgcolor: 'rgba(16, 185, 129, 0.2)',
+                        color: '#10b981',
+                        fontSize: '0.8rem'
+                      }}
+                    />
+                  </Box>
                 </CardContent>
               </Card>
             </Grid>

@@ -6,7 +6,8 @@ const User = require('../models/User');
 const router = express.Router();
 
 // Generate JWT token (use a safe default in dev to avoid 500s if env is missing)
-const JWT_SECRET = process.env.JWT_SECRET || 'finable-dev-secret-change-me';
+  
+const JWT_SECRET = process.env.JWT_SECRET;
 const generateToken = (userId) => {
   return jwt.sign({ userId }, JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRE || '7d'

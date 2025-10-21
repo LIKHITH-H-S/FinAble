@@ -297,13 +297,63 @@ const DashboardCognitive = () => {
 
       <Container maxWidth="lg" sx={{ mt: 4, pb: 8 }}>
         {/* Cognitive Assistance Status */}
-        <Box sx={{ mb: 3, p: 3, bgcolor: 'rgba(245, 158, 11, 0.1)', borderRadius: 2 }}>
-          <Typography variant="h6" gutterBottom sx={{ color: 'warning.main' }}>
-            ✨ Simplified Interface
+        <Box sx={{ mb: 4, p: 4, bgcolor: 'rgba(245, 158, 11, 0.15)', borderRadius: 3, border: '2px solid #f59e0b' }}>
+          <Typography variant="h4" gutterBottom sx={{ color: '#f59e0b', fontSize: '2rem', fontWeight: 800 }}>
+            🧠 Easy-to-Use Interface
           </Typography>
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            Hi {user.name}, welcome to FinAble! This interface is designed with clear instructions and reduced complexity for better understanding.
+          <Typography variant="h6" sx={{ mb: 3, fontSize: '1.4rem', lineHeight: 1.6, color: '#1f2937' }}>
+            Hi {user.name}, welcome to FinAble! This interface is designed to be simple and easy to understand.
           </Typography>
+
+          <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', mb: 3 }}>
+            <Chip
+              label="📋 Step-by-Step Guidance"
+              sx={{
+                bgcolor: 'rgba(245, 158, 11, 0.2)',
+                color: '#f59e0b',
+                fontSize: '1rem',
+                py: 1.5,
+                px: 2,
+                borderRadius: 2,
+                fontWeight: 600
+              }}
+            />
+            <Chip
+              label="✅ Clear Instructions"
+              sx={{
+                bgcolor: 'rgba(245, 158, 11, 0.2)',
+                color: '#f59e0b',
+                fontSize: '1rem',
+                py: 1.5,
+                px: 2,
+                borderRadius: 2,
+                fontWeight: 600
+              }}
+            />
+            <Chip
+              label="🎯 Simple Design"
+              sx={{
+                bgcolor: 'rgba(245, 158, 11, 0.2)',
+                color: '#f59e0b',
+                fontSize: '1rem',
+                py: 1.5,
+                px: 2,
+                borderRadius: 2,
+                fontWeight: 600
+              }}
+            />
+          </Box>
+
+          <Box sx={{
+            p: 3,
+            bgcolor: 'rgba(254, 240, 138, 0.4)',
+            borderRadius: 2,
+            border: '1px solid #fbbf24'
+          }}>
+            <Typography variant="body1" sx={{ color: '#92400e', fontSize: '1.1rem', fontWeight: 600 }}>
+              💡 Take your time. Each step has clear instructions. Click on any button to see what it does.
+            </Typography>
+          </Box>
         </Box>
 
         {/* Quick Actions */}
@@ -320,7 +370,7 @@ const DashboardCognitive = () => {
             ⚡ Quick Actions
           </Typography>
 
-          <Grid container spacing={3} sx={{ mb: 4 }}>
+          <Grid container spacing={4} sx={{ mb: 6 }}>
             <Grid item xs={12} sm={6} md={3}>
               <Card
                 className="glass-card"
@@ -329,13 +379,14 @@ const DashboardCognitive = () => {
                   cursor: 'pointer',
                   position: 'relative',
                   overflow: 'hidden',
+                  minHeight: 280,
                   '&::before': {
                     content: '""',
                     position: 'absolute',
                     top: 0,
                     left: 0,
                     right: 0,
-                    height: 4,
+                    height: 6,
                     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
                   },
                   '&:hover': {
@@ -345,24 +396,24 @@ const DashboardCognitive = () => {
                 }}
                 onClick={() => {
                   setQuickActionsOpen(true);
-                  speak("Opening send money dialog");
+                  // Visual feedback for cognitive users
                 }}
               >
-                <CardContent sx={{ textAlign: 'center', p: 3 }}>
+                <CardContent sx={{ textAlign: 'center', p: 4 }}>
                   <Box
                     sx={{
-                      mb: 3,
-                      p: 2,
+                      mb: 4,
+                      p: 3,
                       borderRadius: '50%',
                       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                       color: 'white',
-                      width: 70,
-                      height: 70,
+                      width: 100,
+                      height: 100,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       mx: 'auto',
-                      boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+                      boxShadow: '0 12px 40px rgba(0,0,0,0.2)',
                       transform: 'scale(1)',
                       transition: 'transform 0.3s ease',
                       '&:hover': {
@@ -370,28 +421,53 @@ const DashboardCognitive = () => {
                       }
                     }}
                   >
-                    <Payment fontSize="large" />
+                    <Payment fontSize="large" sx={{ fontSize: '3rem' }} />
                   </Box>
                   <Typography
-                    variant="h6"
+                    variant="h4"
                     gutterBottom
                     sx={{
-                      fontSize: '1.3rem',
-                      fontWeight: 600
+                      fontSize: '1.6rem',
+                      fontWeight: 700,
+                      mb: 2
                     }}
                   >
-                    Send Money
+                    💸 Send Money
                   </Typography>
                   <Typography
-                    variant="body2"
+                    variant="body1"
                     color="text.secondary"
                     sx={{
-                      fontSize: '0.875rem',
-                      lineHeight: 1.4
+                      fontSize: '1.2rem',
+                      lineHeight: 1.6,
+                      mb: 3
                     }}
                   >
-                    Transfer money via UPI
+                    Step 1: Click here<br />
+                    Step 2: Enter recipient's UPI ID<br />
+                    Step 3: Enter amount<br />
+                    Step 4: Confirm and send
                   </Typography>
+                  <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
+                    <Chip
+                      label="📋 Step-by-Step"
+                      size="small"
+                      sx={{
+                        bgcolor: 'rgba(245, 158, 11, 0.2)',
+                        color: '#f59e0b',
+                        fontSize: '0.8rem'
+                      }}
+                    />
+                    <Chip
+                      label="✅ Easy Process"
+                      size="small"
+                      sx={{
+                        bgcolor: 'rgba(245, 158, 11, 0.2)',
+                        color: '#f59e0b',
+                        fontSize: '0.8rem'
+                      }}
+                    />
+                  </Box>
                 </CardContent>
               </Card>
             </Grid>

@@ -297,13 +297,63 @@ const DashboardCustom = () => {
 
       <Container maxWidth="lg" sx={{ mt: 4, pb: 8 }}>
         {/* Custom Assistance Status */}
-        <Box sx={{ mb: 3, p: 3, bgcolor: 'rgba(107, 114, 128, 0.1)', borderRadius: 2 }}>
-          <Typography variant="h6" gutterBottom sx={{ color: 'grey.main' }}>
-            ⚙️ Custom Preferences
+        <Box sx={{ mb: 4, p: 4, bgcolor: 'rgba(107, 114, 128, 0.15)', borderRadius: 3, border: '2px solid #6b7280' }}>
+          <Typography variant="h4" gutterBottom sx={{ color: '#6b7280', fontSize: '2rem', fontWeight: 800 }}>
+            ⚙️ Personalized Interface
           </Typography>
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            Hi {user.name}, welcome to FinAble! Your interface is customized based on your specific accessibility needs and preferences.
+          <Typography variant="h6" sx={{ mb: 3, fontSize: '1.4rem', lineHeight: 1.6, color: '#1f2937' }}>
+            Hi {user.name}, welcome to FinAble! Your interface is fully customized to match your unique accessibility requirements.
           </Typography>
+
+          <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', mb: 3 }}>
+            <Chip
+              label="🎛️ Custom Settings"
+              sx={{
+                bgcolor: 'rgba(107, 114, 128, 0.2)',
+                color: '#6b7280',
+                fontSize: '1rem',
+                py: 1.5,
+                px: 2,
+                borderRadius: 2,
+                fontWeight: 600
+              }}
+            />
+            <Chip
+              label="🔧 Flexible Options"
+              sx={{
+                bgcolor: 'rgba(107, 114, 128, 0.2)',
+                color: '#6b7280',
+                fontSize: '1rem',
+                py: 1.5,
+                px: 2,
+                borderRadius: 2,
+                fontWeight: 600
+              }}
+            />
+            <Chip
+              label="👤 Personalized"
+              sx={{
+                bgcolor: 'rgba(107, 114, 128, 0.2)',
+                color: '#6b7280',
+                fontSize: '1rem',
+                py: 1.5,
+                px: 2,
+                borderRadius: 2,
+                fontWeight: 600
+              }}
+            />
+          </Box>
+
+          <Box sx={{
+            p: 3,
+            bgcolor: 'rgba(254, 240, 138, 0.4)',
+            borderRadius: 2,
+            border: '1px solid #d97706'
+          }}>
+            <Typography variant="body1" sx={{ color: '#92400e', fontSize: '1.1rem', fontWeight: 600 }}>
+              🎯 This interface adapts to your specific needs. Use the settings to customize colors, text size, and interaction methods.
+            </Typography>
+          </Box>
         </Box>
 
         {/* Quick Actions */}

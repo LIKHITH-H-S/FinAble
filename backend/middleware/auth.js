@@ -18,8 +18,8 @@ const protect = async (req, res, next) => {
     }
 
     try {
-      // Verify token (use same default as routes/auth.js)
-      const JWT_SECRET = process.env.JWT_SECRET || 'finable-dev-secret-change-me';
+      // Verify token with the same secret used for signing
+      const JWT_SECRET = process.env.JWT_SECRET;
       const decoded = jwt.verify(token, JWT_SECRET);
 
       // Get user from token

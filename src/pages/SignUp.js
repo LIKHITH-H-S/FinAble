@@ -150,6 +150,11 @@ const SignUp = () => {
       }, 2000);
     } catch (error) {
       console.error('Signup error:', error);
+      if (error.response?.status === 401) {
+        // Token expired or invalid, redirect to login
+        navigate('/login');
+        return;
+      }
       setErrors({
         submit: error.response?.data?.error || 'Failed to create account. Please try again.'
       });

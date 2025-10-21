@@ -627,89 +627,118 @@ const DashboardVisual = () => {
       <Container maxWidth="lg" sx={{ mt: 4, pb: 12 }}>
         {/* Visual Assistance Status */}
         <Box sx={{
-          mb: 3,
-          p: 4,
+          mb: 4,
+          p: 5,
           bgcolor: 'rgba(255, 255, 255, 0.98)',
           borderRadius: 4,
-          border: '1px solid rgba(255, 255, 255, 0.6)',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.08)',
+          border: '2px solid rgba(0, 0, 0, 0.1)',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.12)',
           position: 'relative',
           backdropFilter: 'blur(24px)',
           overflow: 'hidden'
         }}>
-          {/* Top ribbon */}
+          {/* Top ribbon with high contrast */}
           <Box sx={{
-            position: 'absolute', top: 0, left: 0, right: 0, height: 6,
-            background: 'linear-gradient(135deg, #ffffff 0%, #f8f9fa 50%, #e9ecef 100%)'
+            position: 'absolute', top: 0, left: 0, right: 0, height: 8,
+            background: 'linear-gradient(135deg, #000000 0%, #2d3748 50%, #4a5568 100%)'
           }} />
 
           {/* Header row: Title + status + mic */}
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 3 }}>
             <Box>
-              <Typography variant="h4" sx={{ color: '#212121', fontWeight: 900 }}>
+              <Typography variant="h3" sx={{ color: '#000000', fontWeight: 900, fontSize: '2.2rem', mb: 1 }}>
                 🎤 Voice Assistance
               </Typography>
-              <Typography variant="h6" sx={{ color: '#4a5568', fontWeight: 700 }}>
-                Hi {user.name}, I can help with payments and balance.
+              <Typography variant="h5" sx={{ color: '#2d3748', fontWeight: 700, fontSize: '1.6rem', lineHeight: 1.4 }}>
+                Hi {user.name}, I can help with payments and balance inquiries.
+              </Typography>
+              <Typography variant="body1" sx={{ color: '#4a5568', fontSize: '1.2rem', mt: 1 }}>
+                Use voice commands or click buttons for easy navigation.
               </Typography>
             </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <Chip
-                label={isListening ? 'Listening' : 'Paused'}
-                color={isListening ? 'primary' : 'secondary'}
-                sx={{ fontWeight: 700 }}
+                label={isListening ? '🎤 Listening' : '⏸️ Paused'}
+                color={isListening ? 'success' : 'default'}
+                sx={{
+                  fontWeight: 800,
+                  fontSize: '1.1rem',
+                  py: 2,
+                  px: 3,
+                  height: 'auto',
+                  backgroundColor: isListening ? 'rgba(76, 175, 80, 0.9)' : 'rgba(107, 114, 128, 0.9)',
+                  color: 'white',
+                  border: '2px solid',
+                  borderColor: isListening ? '#4caf50' : '#6b7280'
+                }}
               />
               <Button
                 onClick={handleMicToggle}
                 variant="contained"
                 startIcon={isListening ? <PauseCircleOutline /> : <PlayCircleOutline />}
+                sx={{
+                  fontSize: '1.2rem',
+                  py: 2,
+                  px: 4,
+                  fontWeight: 700,
+                  backgroundColor: isListening ? '#dc2626' : '#059669',
+                  '&:hover': {
+                    backgroundColor: isListening ? '#b91c1c' : '#047857'
+                  }
+                }}
               >
                 {isListening ? 'Pause' : 'Listen'}
               </Button>
             </Box>
           </Box>
 
-          {/* Waveform */}
-          <Box sx={{ mt: 3, display: 'flex', alignItems: 'flex-end', gap: 0.8, height: 40 }} aria-hidden>
-            {[...Array(14)].map((_, i) => (
+          {/* Waveform with enhanced visibility */}
+          <Box sx={{ mt: 4, display: 'flex', alignItems: 'flex-end', gap: 1, height: 50, justifyContent: 'center' }} aria-hidden>
+            {[...Array(16)].map((_, i) => (
               <Box key={i} sx={{
-                width: 6,
-                height: isListening ? 10 + (i % 5) * 4 : 8,
-                borderRadius: 2,
-                background: 'linear-gradient(180deg, #e5e7eb, #cbd5e1)',
+                width: 8,
+                height: isListening ? 15 + (i % 6) * 8 : 12,
+                borderRadius: 3,
+                background: 'linear-gradient(180deg, #1a202c, #2d3748)',
                 opacity: 0.9,
                 animation: isListening ? 'pulse 1.2s ease-in-out infinite' : 'none',
-                animationDelay: `${(i % 6) * 0.1}s`
+                animationDelay: `${(i % 8) * 0.1}s`
               }} />
             ))}
           </Box>
 
-          {/* Quick commands */}
-          <Typography variant="h6" sx={{ mt: 3, mb: 1.5, color: '#212121', fontWeight: 800 }}>Try saying or tap a command:</Typography>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.2 }}>
-            {[{ label: 'Send Money', cmd: 'send money' }, { label: 'Receive Money', cmd: 'receive money' }, { label: 'Check Balance', cmd: 'check balance' }, { label: 'Transaction History', cmd: 'transaction history' }, { label: 'Set UPI PIN', cmd: 'set upi pin' }].map(it => (
+          {/* Quick commands with enhanced visibility */}
+          <Typography variant="h5" sx={{ mt: 4, mb: 2, color: '#1a202c', fontWeight: 800, fontSize: '1.4rem' }}>Try saying or tap a command:</Typography>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+            {[{ label: '💰 Send Money', cmd: 'send money' }, { label: '📥 Receive Money', cmd: 'receive money' }, { label: '💳 Check Balance', cmd: 'check balance' }, { label: '📋 Transaction History', cmd: 'transaction history' }, { label: '🔐 Set UPI PIN', cmd: 'set upi pin' }].map(it => (
               <Chip
                 key={it.label}
                 label={it.label}
                 onClick={() => handleVisualVoiceCommand(it.cmd)}
                 variant="outlined"
                 sx={{
-                  fontSize: '1rem',
-                  py: 1.2,
-                  px: 2,
-                  color: '#2d3748',
-                  borderColor: 'rgba(203, 213, 224, 0.9)',
-                  backgroundColor: 'rgba(247, 250, 252, 0.9)',
-                  '& .MuiChip-label': { fontWeight: 700 },
-                  '&:hover': { backgroundColor: 'rgba(237, 242, 247, 0.95)' },
+                  fontSize: '1.1rem',
+                  py: 2,
+                  px: 3,
+                  color: '#1a202c',
+                  borderColor: '#4a5568',
+                  borderWidth: '2px',
+                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                  '& .MuiChip-label': { fontWeight: 800 },
+                  '&:hover': {
+                    backgroundColor: 'rgba(26, 32, 44, 0.05)',
+                    borderColor: '#2d3748',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)'
+                  },
                   transition: 'all 0.3s ease'
                 }}
               />
             ))}
           </Box>
 
-          {/* Type a command */}
-          <Box sx={{ mt: 2.5, display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          {/* Type a command with enhanced styling */}
+          <Box sx={{ mt: 3, display: 'flex', gap: 2, alignItems: 'center' }}>
             <TextField
               fullWidth
               value={commandText}
@@ -717,39 +746,97 @@ const DashboardVisual = () => {
               placeholder="Type a command, e.g., Send 500 to Ramesh"
               className="glass-input"
               inputProps={{ 'aria-label': 'Type a voice command' }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  fontSize: '1.2rem',
+                  py: 1.5,
+                  '& fieldset': { borderColor: '#4a5568', borderWidth: '2px' }
+                },
+                '& .MuiInputLabel-root': { fontSize: '1.2rem', fontWeight: 600 }
+              }}
             />
             <Button
               variant="contained"
               onClick={() => { if (commandText.trim()) { handleVisualVoiceCommand(commandText.trim()); setCommandText(''); } }}
+              sx={{
+                fontSize: '1.2rem',
+                py: 2,
+                px: 4,
+                fontWeight: 700,
+                backgroundColor: '#059669',
+                '&:hover': { backgroundColor: '#047857' }
+              }}
             >
               Run
             </Button>
           </Box>
 
-          {/* Tip */}
-          <Typography variant="body2" sx={{ mt: 2, color: '#4a5568', fontStyle: 'italic', fontWeight: 600, opacity: 0.9 }}>
-            💡 Tip: Use Chrome and allow microphone permission for best voice experience.
-          </Typography>
+          {/* Enhanced tip */}
+          <Box sx={{
+            mt: 3,
+            p: 2,
+            bgcolor: 'rgba(254, 240, 138, 0.3)',
+            borderRadius: 2,
+            border: '1px solid #f59e0b'
+          }}>
+            <Typography variant="body1" sx={{ color: '#92400e', fontStyle: 'italic', fontWeight: 700, fontSize: '1.1rem' }}>
+              💡 Tip: Use Chrome and allow microphone permission for best voice experience. High contrast mode is enabled.
+            </Typography>
+          </Box>
         </Box>
 
         {/* Feature Cards Only */}
-        <Grid container spacing={3}>
+        <Grid container spacing={4}>
           {[
-            { label: 'Send Money', icon: <Payment />, action: () => setQuickActionsOpen(true) },
-            { label: 'Receive Money', icon: <GetApp />, action: () => speak(`Your UPI ID is ${user.upiId}`) },
-            { label: 'Check Balance', icon: <AccountBalance />, action: () => { setConversationStep('check_balance_pin'); speak('Please enter your UPI PIN to check your balance.'); } },
-            { label: 'Transaction History', icon: <History />, action: () => { setConversationStep('transaction_history_count'); speak('How many recent transactions would you like to see? Say last 1, last 5, or last 10.'); } },
-            { label: 'Set UPI PIN', icon: <Settings />, action: () => setSetPinOpen(true) }
+            { label: '💰 Send Money', icon: <Payment />, action: () => setQuickActionsOpen(true) },
+            { label: '📥 Receive Money', icon: <GetApp />, action: () => speak(`Your UPI ID is ${user.upiId}`) },
+            { label: '💳 Check Balance', icon: <AccountBalance />, action: () => { setConversationStep('check_balance_pin'); speak('Please enter your UPI PIN to check your balance.'); } },
+            { label: '📋 Transaction History', icon: <History />, action: () => { setConversationStep('transaction_history_count'); speak('How many recent transactions would you like to see? Say last 1, last 5, or last 10.'); } },
+            { label: '🔐 Set UPI PIN', icon: <Settings />, action: () => setSetPinOpen(true) }
           ].map(card => (
             <Grid item xs={12} sm={6} md={4} key={card.label}>
-              <Card className="glass-card feature-card" role="button" tabIndex={0} onClick={card.action} onKeyDown={(e) => { if (e.key === 'Enter') card.action(); }}>
-                <CardContent>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <Avatar sx={{ bgcolor: 'transparent', width: 48, height: 48 }}>
-                      {card.icon}
+              <Card
+                className="glass-card feature-card"
+                role="button"
+                tabIndex={0}
+                onClick={card.action}
+                onKeyDown={(e) => { if (e.key === 'Enter') card.action(); }}
+                sx={{
+                  minHeight: 200,
+                  cursor: 'pointer',
+                  border: '2px solid rgba(0, 0, 0, 0.1)',
+                  borderRadius: 3,
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: '0 12px 24px rgba(0, 0, 0, 0.2)',
+                    borderColor: '#059669'
+                  },
+                  '&:focus': {
+                    outline: '3px solid #059669',
+                    outlineOffset: '2px'
+                  }
+                }}
+              >
+                <CardContent sx={{ p: 4, textAlign: 'center' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+                    <Avatar
+                      sx={{
+                        bgcolor: '#059669',
+                        width: 60,
+                        height: 60,
+                        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)'
+                      }}
+                    >
+                      {React.cloneElement(card.icon, { sx: { fontSize: '2rem' } })}
                     </Avatar>
-                    <Typography variant="h6" sx={{ fontWeight: 700 }}>{card.label}</Typography>
+                    <Typography variant="h5" sx={{ fontWeight: 800, fontSize: '1.4rem', color: '#1a202c' }}>
+                      {card.label}
+                    </Typography>
                   </Box>
+                  <Typography variant="body1" sx={{ color: '#4a5568', fontSize: '1.1rem', lineHeight: 1.6 }}>
+                    Click or use voice command to access this feature
+                  </Typography>
                 </CardContent>
               </Card>
             </Grid>

@@ -58,13 +58,21 @@ app.use('*', (req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/finable', {
+// Connect to MongoDB (Atlas)
+const mongoUri = process.env.MONGODB_URI;
+if (!mongoUri) {
+  console.error('❌ MONGODB_URI is not set. Please add your MongoDB Atlas connection string to the environment.');
+  process.exit(1);
+}
+
+mongoose.connect(mongoUri, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 })
 .then(() => {
   console.log('✅ Connected to MongoDB');
+  // console.log('Mongo connection host:', mongoose.connection.host);
+  // console.log('Mongo database name:', mongoose.connection.name);
   app.listen(PORT, () => {
     console.log(`🚀 FinAble Backend running on port ${PORT}`);
   });

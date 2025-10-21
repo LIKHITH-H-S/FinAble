@@ -30,7 +30,9 @@ api.interceptors.response.use(
       // Token expired or invalid, redirect to login
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.location.href = '/login';
+      // Use React Router navigation instead of window.location.href
+      // We'll handle this in the component level to avoid conflicts
+      console.warn('Authentication token expired or invalid');
     }
     return Promise.reject(error);
   }

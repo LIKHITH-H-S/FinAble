@@ -297,13 +297,37 @@ const DashboardMobility = () => {
 
       <Container maxWidth="lg" sx={{ mt: 4, pb: 8 }}>
         {/* Mobility Assistance Status */}
-        <Box sx={{ mb: 3, p: 3, bgcolor: 'rgba(139, 92, 246, 0.1)', borderRadius: 2 }}>
-          <Typography variant="h6" gutterBottom sx={{ color: 'secondary.main' }}>
-            ♿ Simplified Interface
+        <Box sx={{ mb: 4, p: 4, bgcolor: 'rgba(139, 92, 246, 0.15)', borderRadius: 3, border: '2px solid #8b5cf6' }}>
+          <Typography variant="h5" gutterBottom sx={{ color: 'secondary.main', fontSize: '1.8rem', fontWeight: 700 }}>
+            ♿ Enhanced Mobility Interface
           </Typography>
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            Hi {user.name}, welcome to FinAble! This interface is designed with larger buttons and easier navigation for mobility assistance.
+          <Typography variant="h6" sx={{ mb: 2, fontSize: '1.4rem', lineHeight: 1.6 }}>
+            Hi {user.name}, welcome to FinAble! This interface is optimized with extra-large buttons, generous spacing, and voice control for easier navigation.
           </Typography>
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 3 }}>
+            <Chip
+              label="Voice Commands Available"
+              sx={{
+                bgcolor: 'rgba(139, 92, 246, 0.2)',
+                color: 'secondary.main',
+                fontSize: '1rem',
+                py: 1.5,
+                px: 2,
+                borderRadius: 2
+              }}
+            />
+            <Chip
+              label="Large Touch Targets"
+              sx={{
+                bgcolor: 'rgba(139, 92, 246, 0.2)',
+                color: 'secondary.main',
+                fontSize: '1rem',
+                py: 1.5,
+                px: 2,
+                borderRadius: 2
+              }}
+            />
+          </Box>
         </Box>
 
         {/* Quick Actions - Larger buttons for mobility */}
@@ -320,7 +344,7 @@ const DashboardMobility = () => {
             ⚡ Quick Actions
           </Typography>
 
-          <Grid container spacing={4} sx={{ mb: 4 }}>
+          <Grid container spacing={6} sx={{ mb: 6 }}>
             <Grid item xs={12} sm={6} md={4}>
               <Card
                 className="glass-card"
@@ -329,14 +353,15 @@ const DashboardMobility = () => {
                   cursor: 'pointer',
                   position: 'relative',
                   overflow: 'hidden',
-                  minHeight: 200,
+                  minHeight: 280,
+                  p: 3,
                   '&::before': {
                     content: '""',
                     position: 'absolute',
                     top: 0,
                     left: 0,
                     right: 0,
-                    height: 4,
+                    height: 6,
                     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
                   },
                   '&:hover': {
@@ -352,18 +377,18 @@ const DashboardMobility = () => {
                 <CardContent sx={{ textAlign: 'center', p: 4 }}>
                   <Box
                     sx={{
-                      mb: 3,
-                      p: 3,
+                      mb: 4,
+                      p: 4,
                       borderRadius: '50%',
                       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                       color: 'white',
-                      width: 90,
-                      height: 90,
+                      width: 120,
+                      height: 120,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       mx: 'auto',
-                      boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+                      boxShadow: '0 12px 40px rgba(0,0,0,0.2)',
                       transform: 'scale(1)',
                       transition: 'transform 0.3s ease',
                       '&:hover': {
@@ -371,28 +396,50 @@ const DashboardMobility = () => {
                       }
                     }}
                   >
-                    <Payment fontSize="large" />
+                    <Payment fontSize="large" sx={{ fontSize: '3rem' }} />
                   </Box>
                   <Typography
-                    variant="h6"
+                    variant="h5"
                     gutterBottom
                     sx={{
-                      fontSize: '1.5rem',
-                      fontWeight: 600
+                      fontSize: '1.8rem',
+                      fontWeight: 700,
+                      mb: 2
                     }}
                   >
                     Send Money
                   </Typography>
                   <Typography
-                    variant="body2"
+                    variant="body1"
                     color="text.secondary"
                     sx={{
-                      fontSize: '1.1rem',
-                      lineHeight: 1.4
+                      fontSize: '1.3rem',
+                      lineHeight: 1.6,
+                      mb: 3
                     }}
                   >
-                    Transfer money via UPI
+                    Transfer money via UPI with voice commands
                   </Typography>
+                  <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
+                    <Chip
+                      label="Voice Enabled"
+                      size="small"
+                      sx={{
+                        bgcolor: 'rgba(139, 92, 246, 0.2)',
+                        color: 'secondary.main',
+                        fontSize: '0.8rem'
+                      }}
+                    />
+                    <Chip
+                      label="Large Target"
+                      size="small"
+                      sx={{
+                        bgcolor: 'rgba(139, 92, 246, 0.2)',
+                        color: 'secondary.main',
+                        fontSize: '0.8rem'
+                      }}
+                    />
+                  </Box>
                 </CardContent>
               </Card>
             </Grid>
@@ -403,24 +450,37 @@ const DashboardMobility = () => {
         <Card className="glass-card glass-fade-in">
           <CardContent>
             <Typography
-              variant="h6"
+              variant="h5"
               gutterBottom
               sx={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                fontSize: '1.5rem'
+                fontSize: '1.8rem',
+                fontWeight: 700,
+                mb: 4
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <History sx={{ mr: 1, color: 'primary.main' }} />
+                <History sx={{ mr: 2, color: 'primary.main', fontSize: '2rem' }} />
                 Recent Transactions
               </Box>
               <Button
                 endIcon={<ArrowForward />}
                 variant="outlined"
                 className="glass-button"
-                sx={{ borderRadius: 2, fontSize: '1rem', px: 3, py: 1.5 }}
+                sx={{
+                  borderRadius: 3,
+                  fontSize: '1.2rem',
+                  px: 4,
+                  py: 2,
+                  minHeight: 50,
+                  border: '2px solid',
+                  '&:hover': {
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 8px 20px rgba(0,0,0,0.15)'
+                  }
+                }}
               >
                 View All
               </Button>
@@ -434,49 +494,53 @@ const DashboardMobility = () => {
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  py: 3,
-                  px: 2,
-                  mx: -2,
-                  borderRadius: 2,
-                  borderBottom: '1px solid',
-                  borderColor: 'rgba(255, 255, 255, 0.1)',
+                  py: 4,
+                  px: 3,
+                  mx: -3,
+                  borderRadius: 3,
+                  borderBottom: '2px solid',
+                  borderColor: 'rgba(255, 255, 255, 0.15)',
                   '&:last-child': { borderBottom: 'none' },
                   '&:hover': {
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    transform: 'translateX(4px)'
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    transform: 'translateX(6px)'
                   },
-                  transition: 'all 0.3s ease'
+                  transition: 'all 0.3s ease',
+                  minHeight: 80
                 }}
               >
-                <Box>
-                  <Typography variant="body1" sx={{ fontWeight: 500, fontSize: '1.1rem' }}>
+                <Box sx={{ flex: 1 }}>
+                  <Typography variant="h6" sx={{ fontWeight: 600, fontSize: '1.3rem', mb: 1 }}>
                     {transaction.description}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ fontSize: '1rem' }}>
+                  <Typography variant="body1" color="text.secondary" sx={{ fontSize: '1.2rem' }}>
                     {transaction.date}
                   </Typography>
                 </Box>
-                <Box sx={{ textAlign: 'right' }}>
+                <Box sx={{ textAlign: 'right', ml: 4 }}>
                   <Typography
-                    variant="body1"
+                    variant="h6"
                     sx={{
                       color: transaction.amount > 0 ? 'success.main' : 'text.primary',
                       fontWeight: 'bold',
-                      fontSize: '1.2rem'
+                      fontSize: '1.4rem',
+                      mb: 1
                     }}
                   >
                     {transaction.amount > 0 ? '+' : ''}₹{Math.abs(transaction.amount)}
                   </Typography>
                   <Chip
                     label={transaction.type}
-                    size="small"
+                    size="medium"
                     color={transaction.type === 'credit' ? 'success' : 'default'}
                     sx={{
-                      fontSize: '0.7rem',
-                      height: 20,
+                      fontSize: '0.9rem',
+                      height: 32,
+                      px: 2,
+                      borderRadius: 2,
                       background: transaction.type === 'credit'
-                        ? 'rgba(76, 175, 80, 0.1)'
-                        : 'rgba(255, 255, 255, 0.1)'
+                        ? 'rgba(76, 175, 80, 0.15)'
+                        : 'rgba(255, 255, 255, 0.15)'
                     }}
                   />
                 </Box>
