@@ -131,16 +131,23 @@ const SignUp = () => {
 
       const response = await authAPI.signup(signupData);
 
-      // Store token and user data
+      // Store token and user data (namespaced per email and mark active user)
+      const baseName = response.data.user.name || (response.data.user.email || '').split('@')[0] || 'User';
       const userData = {
-        name: response.data.user.name,
+        name: baseName,
         email: response.data.user.email,
         phoneNumber: formData.phoneNumber,
-        upiId: `${response.data.user.name.toLowerCase().replace(/\s+/g, '')}@finable`,
-        accessibilityMode: formData.accessibilityMode
+        upiId: `${String(baseName).toLowerCase().replace(/\s+/g, '')}@finable`,
+        accessibilityMode: formData.accessibilityMode || 'visual',
+        accountNumber: 'FIN' + Math.floor(Math.random() * 1000000000),
+        memberSince: new Date().toLocaleDateString()
       };
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('user', JSON.stringify(userData));
+      try {
+        localStorage.setItem(`user:${userData.email}`, JSON.stringify(userData));
+        localStorage.setItem('currentUserEmail', userData.email);
+      } catch {}
 
       setSuccess(true);
       speak("Account created successfully! Redirecting to dashboard.");
@@ -439,7 +446,7 @@ const SignUp = () => {
                       height: '100%',
                       cursor: 'pointer',
                       position: 'relative',
-                      border: formData.accessibilityMode === option.id ? `2px solid ${option.borderColor}` : '1px solid rgba(255, 255, 255, 0.28)',
+                      border: 'none',
                       transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                       '&:hover': {
                         transform: 'translateY(-4px)'
@@ -530,7 +537,7 @@ const SignUp = () => {
   if (success) {
     return (
       <Container maxWidth="md" sx={{ mt: 8 }}>
-        <Card className="glass-card" sx={{ textAlign: 'center', p: 4 }}>
+        <Card className="glass-card" sx={{ textAlign: 'center', p: 4, border: 'none' }}>
           <CheckCircle sx={{ fontSize: 80, color: 'success.main', mb: 3 }} />
           <Typography variant="h4" gutterBottom sx={{ fontWeight: 600 }}>
             Account Created Successfully! 🎉
@@ -556,7 +563,7 @@ const SignUp = () => {
         Back to Home
       </Button>
 
-      <Card className="glass-card" sx={{ maxWidth: '100%', mx: 'auto' }}>
+      <Card className="glass-card" sx={{ maxWidth: 720, width: '100%', mx: 'auto', border: 'none' }}>
         <CardContent>
           <Box sx={{ textAlign: 'center', mb: 4 }}>
             <Typography

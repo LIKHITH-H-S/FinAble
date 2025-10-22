@@ -30,17 +30,15 @@ import {
   History,
   Settings,
   Logout,
-  Mic,
   ArrowForward,
   Person,
-  VolumeUp,
   AccountCircle
 } from '@mui/icons-material';
 import { useAccessibility } from '../contexts/AccessibilityContext';
 
 const DashboardMotor = () => {
   const navigate = useNavigate();
-  const { preferences, updatePreference, speak } = useAccessibility();
+  const { preferences, updatePreference } = useAccessibility();
 
   // Initialize balance and transactions from localStorage or default
   const [balance, setBalance] = useState(() => {
@@ -123,61 +121,20 @@ const DashboardMotor = () => {
   const [profileMenuAnchor, setProfileMenuAnchor] = useState(null);
 
   // Voice command handler for motor assistance
-  const handleVoiceCommand = (command) => {
-    if (command.includes('send money')) {
-      setQuickActionsOpen(true);
-      speak("Opening send money dialog");
-    } else if (command.includes('balance')) {
-      speak(`Your current balance is rupees ${balance}`);
-    } else {
-      speak("Command not recognized");
-    }
-  };
+  const handleVoiceCommand = () => {};
 
   // Start voice recognition for motor mode
-  const startVoiceRecognition = useCallback(() => {
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
-
-      recognition.onstart = () => {
-        setIsListening(true);
-        speak("Listening for your command");
-      };
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript.toLowerCase();
-        handleVoiceCommand(transcript);
-      };
-
-      recognition.onerror = (event) => {
-        speak("Voice recognition error. Please try again.");
-        setIsListening(false);
-      };
-
-      recognition.onend = () => {
-        setIsListening(false);
-      };
-
-      recognition.start();
-    } else {
-      speak("Voice recognition not supported in this browser");
-    }
-  }, [speak]);
+  const startVoiceRecognition = useCallback(() => {}, []);
 
   const handleSendMoney = async () => {
     if (sendMoneyAmount && sendMoneyRecipient) {
       const amount = parseFloat(sendMoneyAmount);
       if (amount > balance) {
-        speak("Insufficient balance for this transaction");
         return;
       }
 
       setLoading(true);
-      speak(`Sending rupees ${amount} to ${sendMoneyRecipient}`);
+      
 
       // Update balance and add transaction
       setBalance(prevBalance => prevBalance - amount);
@@ -193,7 +150,7 @@ const DashboardMotor = () => {
 
       // Mock API delay
       setTimeout(() => {
-        speak("Money sent successfully");
+        
         setQuickActionsOpen(false);
         setSendMoneyAmount('');
         setSendMoneyRecipient('');
@@ -216,14 +173,11 @@ const DashboardMotor = () => {
   };
 
   const handleLogoutClick = () => {
-    speak("Logging out");
     handleProfileMenuClose();
     navigate('/');
   };
 
-  const toggleTTS = () => {
-    updatePreference('ttsEnabled', !preferences.ttsEnabled);
-  };
+  const toggleTTS = () => {};
 
   return (
     <Box sx={{ minHeight: '100vh', position: 'relative', overflow: 'hidden' }}>
@@ -287,19 +241,7 @@ const DashboardMotor = () => {
             FinAble
           </Typography>
           <Box sx={{ display: 'flex', gap: 1 }}>
-            <IconButton
-              className={`glass-accessibility-toggle ${preferences.ttsEnabled ? 'active' : ''}`}
-              onClick={toggleTTS}
-              aria-label="Toggle text to speech"
-              sx={{
-                borderRadius: 0,
-                '&:hover': {
-                  backgroundColor: 'transparent'
-                }
-              }}
-            >
-              <VolumeUp />
-            </IconButton>
+            {/* Voice/TTS controls removed on non-Visual dashboards */}
             <IconButton
               className="glass-accessibility-toggle"
               onClick={handleProfileMenuOpen}
@@ -323,16 +265,21 @@ const DashboardMotor = () => {
         open={Boolean(profileMenuAnchor)}
         onClose={handleProfileMenuClose}
         PaperProps={{
-          className: 'glass-dialog',
-          sx: { mt: 1 }
+          sx: {
+            background: '#ffffff',
+            backdropFilter: 'none',
+            border: '1px solid rgba(0, 0, 0, 0.1)',
+            borderRadius: 2,
+            mt: 1
+          }
         }}
       >
-        <MenuItem onClick={handleMyProfile}>
-          <Person sx={{ mr: 1 }} />
+        <MenuItem onClick={handleMyProfile} sx={{ color: '#111827' }}>
+          <Person sx={{ mr: 1, color: '#111827' }} />
           My Profile
         </MenuItem>
-        <MenuItem onClick={handleLogoutClick}>
-          <Logout sx={{ mr: 1 }} />
+        <MenuItem onClick={handleLogoutClick} sx={{ color: '#111827' }}>
+          <Logout sx={{ mr: 1, color: '#111827' }} />
           Logout
         </MenuItem>
       </Menu>
@@ -602,26 +549,7 @@ const DashboardMotor = () => {
       </Container>
 
       {/* Floating Mic Button */}
-      <Fab
-        color="primary"
-        aria-label="Voice commands"
-        className="glass"
-        sx={{
-          position: 'fixed',
-          bottom: 80,
-          right: 16,
-          width: 64,
-          height: 64,
-          boxShadow: '0 8px 32px rgba(99, 102, 241, 0.3)',
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-          '&:hover': {
-            transform: 'scale(1.1)',
-            boxShadow: '0 12px 40px rgba(99, 102, 241, 0.4)'
-          }
-        }}
-      >
-        <Mic sx={{ fontSize: 32 }} />
-      </Fab>
+      {/* Voice mic removed on non-Visual dashboards */}
 
       {/* Send Money Dialog */}
       <Dialog

@@ -94,20 +94,30 @@ const DashboardVisual = () => {
   });
 
   const [user] = useState(() => {
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      const userData = JSON.parse(savedUser);
-      return {
-        name: userData.name || 'User',
-        email: userData.email || 'user@example.com',
-        phoneNumber: userData.phoneNumber || '9876543210',
-        upiId: userData.upiId || `${userData.name ? userData.name.toLowerCase().replace(/\s+/g, '') : userData.email.split('@')[0]}@finable`,
-        accountType: 'Savings',
-        accessibilityMode: userData.accessibilityMode || 'visual',
-        accountNumber: 'FIN' + Math.floor(Math.random() * 1000000000),
-        memberSince: new Date().toLocaleDateString()
-      };
-    }
+    try {
+      const currentEmail = localStorage.getItem('currentUserEmail') || '';
+      let savedUserStr = '';
+      if (currentEmail) {
+        savedUserStr = localStorage.getItem(`user:${currentEmail}`) || '';
+      }
+      if (!savedUserStr) {
+        savedUserStr = localStorage.getItem('user') || '';
+      }
+      if (savedUserStr) {
+        const userData = JSON.parse(savedUserStr);
+        const baseName = userData.name || (userData.email ? userData.email.split('@')[0] : 'User');
+        return {
+          name: baseName,
+          email: userData.email || 'user@example.com',
+          phoneNumber: userData.phoneNumber || '9876543210',
+          upiId: userData.upiId || `${String(baseName).toLowerCase().replace(/\s+/g, '')}@finable`,
+          accountType: 'Savings',
+          accessibilityMode: userData.accessibilityMode || 'visual',
+          accountNumber: userData.accountNumber || ('FIN' + Math.floor(Math.random() * 1000000000)),
+          memberSince: userData.memberSince || new Date().toLocaleDateString()
+        };
+      }
+    } catch {}
     return {
       name: 'User',
       email: 'user@example.com',
@@ -471,6 +481,9 @@ const DashboardVisual = () => {
   const handleLogoutClick = () => {
     speak("Logging out");
     handleProfileMenuClose();
+    try {
+      localStorage.removeItem('currentUserEmail');
+    } catch {}
     navigate('/');
   };
 
@@ -602,19 +615,20 @@ const DashboardVisual = () => {
           }
         }}
       >
-        <MenuItem onClick={handleMyProfile}>
-          <Person sx={{ mr: 1 }} />
+        <MenuItem onClick={handleMyProfile} sx={{ color: '#111827' }}>
+          <Person sx={{ mr: 1, color: '#111827' }} />
           My Profile
         </MenuItem>
-        <MenuItem onClick={handleLogoutClick}>
-          <Logout sx={{ mr: 1 }} />
+        <MenuItem onClick={handleLogoutClick} sx={{ color: '#111827' }}>
+          <Logout sx={{ mr: 1, color: '#111827' }} />
           Logout
         </MenuItem>
       </Menu>
 
-      <Container maxWidth="lg" sx={{ display: 'none' }}>
-        {/* Visual Assistance Status */}
+      <Container maxWidth="lg">
+        {/* Visual Assistance Status (hidden as requested) */}
         <Box sx={{
+          display: 'none',
           mb: 4,
           p: 5,
           bgcolor: 'rgba(255, 255, 255, 0.98)',
@@ -774,7 +788,7 @@ const DashboardVisual = () => {
         </Box>
 
         {/* Feature Cards Only */}
-        <Grid container spacing={4}>
+        <Grid container spacing={4} sx={{ display: 'none' }}>
           {[
             { label: '💰 Send Money', icon: <Payment />, action: () => setQuickActionsOpen(true) },
             { label: '📥 Receive Money', icon: <GetApp />, action: () => speak(`Your UPI ID is ${user.upiId}`) },
@@ -784,46 +798,38 @@ const DashboardVisual = () => {
           ].map(card => (
             <Grid item xs={12} sm={6} md={4} key={card.label}>
               <Card
-                className="glass-card feature-card"
+                variant="outlined"
                 role="button"
                 tabIndex={0}
-                onClick={card.action}
-                onKeyDown={(e) => { if (e.key === 'Enter') card.action(); }}
+                onClick={() => {}}
+                onKeyDown={() => {}}
                 sx={{
-                  minHeight: 200,
+                  minHeight: 220,
                   cursor: 'pointer',
-                  border: '2px solid rgba(0, 0, 0, 0.1)',
-                  borderRadius: 3,
-                  transition: 'all 0.3s ease',
+                  borderRadius: 2,
+                  p: 1,
+                  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
                   '&:hover': {
                     transform: 'translateY(-4px)',
-                    boxShadow: '0 12px 24px rgba(0, 0, 0, 0.2)',
-                    borderColor: '#059669'
-                  },
-                  '&:focus': {
-                    outline: '3px solid #059669',
-                    outlineOffset: '2px'
+                    boxShadow: '0 8px 20px rgba(0,0,0,0.08)'
                   }
                 }}
               >
-                <CardContent sx={{ p: 4, textAlign: 'center' }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-                    <Avatar
-                      sx={{
-                        bgcolor: '#059669',
-                        width: 60,
-                        height: 60,
-                        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)'
-                      }}
-                    >
-                      {React.cloneElement(card.icon, { sx: { fontSize: '2rem' } })}
-                    </Avatar>
-                    <Typography variant="h5" sx={{ fontWeight: 800, fontSize: '1.4rem', color: '#1a202c' }}>
-                      {card.label}
-                    </Typography>
-                  </Box>
-                  <Typography variant="body1" sx={{ color: '#4a5568', fontSize: '1.1rem', lineHeight: 1.6 }}>
-                    Click or use voice command to access this feature
+                <CardContent sx={{ p: 3, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                  <Avatar
+                    sx={{
+                      bgcolor: '#e5e7eb',
+                      color: '#111827',
+                      width: 72,
+                      height: 72,
+                      mx: 'auto',
+                      mb: 2
+                    }}
+                  >
+                    {React.cloneElement(card.icon, { sx: { fontSize: '1.8rem' } })}
+                  </Avatar>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#111827' }}>
+                    {card.label}
                   </Typography>
                 </CardContent>
               </Card>
@@ -831,9 +837,89 @@ const DashboardVisual = () => {
           ))}
         </Grid>
 
+        {/* Voice Workflow Manual */
+        }
+        <Box sx={{ mt: 6 }}>
+          <Card variant="outlined">
+            <CardContent>
+              <Typography variant="h5" sx={{ fontWeight: 800, mb: 2 }}>
+                Voice Workflow
+              </Typography>
+              {/* Greeting paragraph intentionally removed as requested */}
+
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>Send Money</Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
+                  <Chip label="Say: Send money" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Say recipient name" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Say amount" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Balance check" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Enter UPI PIN" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Payment done" color="success" variant="outlined" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Updates balance & history" variant="outlined" />
+                </Box>
+              </Box>
+
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>Receive Money</Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
+                  <Chip label="Say: Receive money" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Choose: UPI ID / Phone" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="System shows selected info" variant="outlined" />
+                </Box>
+              </Box>
+
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>Check Balance</Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
+                  <Chip label="Say: Check balance" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Enter UPI PIN" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Shows current balance" variant="outlined" />
+                </Box>
+              </Box>
+
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>Transaction History</Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
+                  <Chip label="Say: Transaction history" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Choose: last 1 / 5 / 10" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Enter UPI PIN" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Shows recent transactions" variant="outlined" />
+                </Box>
+              </Box>
+
+              <Box>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>Set UPI PIN</Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
+                  <Chip label="Say: Set UPI PIN" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Say 4-digit PIN" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="Confirm same 4 digits" />
+                  <ArrowForward fontSize="small" />
+                  <Chip label="PIN set successfully" color="success" variant="outlined" />
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
+        </Box>
+
       </Container>
 
-      {/* Send Money Dialog */}
+      {/* Hidden dialogs per request */}
       <Dialog
         open={false}
         onClose={() => setQuickActionsOpen(false)}
@@ -905,9 +991,9 @@ const DashboardVisual = () => {
           </Button>
         </DialogActions>
       </Dialog>
-      {/* Set UPI PIN Dialog */}
+      {/* Set UPI PIN Dialog (hidden) */}
       <Dialog
-        open={setPinOpen}
+        open={false}
         onClose={() => setSetPinOpen(false)}
         maxWidth="xs"
         fullWidth

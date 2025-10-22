@@ -30,17 +30,15 @@ import {
   History,
   Settings,
   Logout,
-  Mic,
   ArrowForward,
   Person,
-  VolumeUp,
   AccountCircle
 } from '@mui/icons-material';
 import { useAccessibility } from '../contexts/AccessibilityContext';
 
 const DashboardCustom = () => {
   const navigate = useNavigate();
-  const { preferences, updatePreference, speak } = useAccessibility();
+  const { preferences, updatePreference } = useAccessibility();
 
   // Initialize balance and transactions from localStorage or default
   const [balance, setBalance] = useState(() => {
@@ -125,12 +123,10 @@ const DashboardCustom = () => {
     if (sendMoneyAmount && sendMoneyRecipient) {
       const amount = parseFloat(sendMoneyAmount);
       if (amount > balance) {
-        speak("Insufficient balance for this transaction");
         return;
       }
 
       setLoading(true);
-      speak(`Sending rupees ${amount} to ${sendMoneyRecipient}`);
 
       // Update balance and add transaction
       setBalance(prevBalance => prevBalance - amount);
@@ -146,7 +142,6 @@ const DashboardCustom = () => {
 
       // Mock API delay
       setTimeout(() => {
-        speak("Money sent successfully");
         setQuickActionsOpen(false);
         setSendMoneyAmount('');
         setSendMoneyRecipient('');
@@ -169,14 +164,11 @@ const DashboardCustom = () => {
   };
 
   const handleLogoutClick = () => {
-    speak("Logging out");
     handleProfileMenuClose();
     navigate('/');
   };
 
-  const toggleTTS = () => {
-    updatePreference('ttsEnabled', !preferences.ttsEnabled);
-  };
+  const toggleTTS = () => {};
 
   return (
     <Box sx={{ minHeight: '100vh', position: 'relative', overflow: 'hidden' }}>
@@ -233,26 +225,14 @@ const DashboardCustom = () => {
             variant="h6"
             sx={{
               flexGrow: 1,
-              fontWeight: 700
+              fontWeight: 700,
+              color: '#ffffff'
             }}
-            className="gradient-text-primary"
           >
             FinAble
           </Typography>
           <Box sx={{ display: 'flex', gap: 1 }}>
-            <IconButton
-              className={`glass-accessibility-toggle ${preferences.ttsEnabled ? 'active' : ''}`}
-              onClick={toggleTTS}
-              aria-label="Toggle text to speech"
-              sx={{
-                borderRadius: 0,
-                '&:hover': {
-                  backgroundColor: 'transparent'
-                }
-              }}
-            >
-              <VolumeUp />
-            </IconButton>
+            {/* Voice/TTS controls removed on non-Visual dashboards */}
             <IconButton
               className="glass-accessibility-toggle"
               onClick={handleProfileMenuOpen}
@@ -277,20 +257,20 @@ const DashboardCustom = () => {
         onClose={handleProfileMenuClose}
         PaperProps={{
           sx: {
-            background: 'rgba(255, 255, 255, 0.9)',
-            backdropFilter: 'blur(16px)',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
+            background: '#ffffff',
+            backdropFilter: 'none',
+            border: '1px solid rgba(0, 0, 0, 0.1)',
             borderRadius: 2,
             mt: 1
           }
         }}
       >
-        <MenuItem onClick={handleMyProfile}>
-          <Person sx={{ mr: 1 }} />
+        <MenuItem onClick={handleMyProfile} sx={{ color: '#111827' }}>
+          <Person sx={{ mr: 1, color: '#111827' }} />
           My Profile
         </MenuItem>
-        <MenuItem onClick={handleLogoutClick}>
-          <Logout sx={{ mr: 1 }} />
+        <MenuItem onClick={handleLogoutClick} sx={{ color: '#111827' }}>
+          <Logout sx={{ mr: 1, color: '#111827' }} />
           Logout
         </MenuItem>
       </Menu>
@@ -395,7 +375,6 @@ const DashboardCustom = () => {
                 }}
                 onClick={() => {
                   setQuickActionsOpen(true);
-                  speak("Opening send money dialog");
                 }}
               >
                 <CardContent sx={{ textAlign: 'center', p: 3 }}>

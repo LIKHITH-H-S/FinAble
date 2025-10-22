@@ -12,10 +12,13 @@ const Dashboard = () => {
 
   // Get user data to determine accessibility mode
   const [user] = useState(() => {
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      return JSON.parse(savedUser);
-    }
+    try {
+      const currentEmail = localStorage.getItem('currentUserEmail') || '';
+      let saved = '';
+      if (currentEmail) saved = localStorage.getItem(`user:${currentEmail}`) || '';
+      if (!saved) saved = localStorage.getItem('user') || '';
+      if (saved) return JSON.parse(saved);
+    } catch {}
     return { accessibilityMode: 'visual' }; // Default
   });
 

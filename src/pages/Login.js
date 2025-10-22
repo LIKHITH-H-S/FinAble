@@ -13,12 +13,12 @@ import {
   IconButton,
   InputAdornment
 } from '@mui/material';
-import { ArrowBack, Email, Lock, Visibility, VisibilityOff, Mic } from '@mui/icons-material';
+import { ArrowBack, Email, Lock, Visibility, VisibilityOff } from '@mui/icons-material';
 import { useAccessibility } from '../contexts/AccessibilityContext';
 
 const Login = () => {
   const navigate = useNavigate();
-  const { preferences, speak } = useAccessibility();
+  const { preferences } = useAccessibility();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -77,22 +77,29 @@ const Login = () => {
       await new Promise(resolve => setTimeout(resolve, 1500));
 
       setSuccess(true);
-      speak("Login successful! Welcome back to FinAble.");
 
-      // Store user data in localStorage while preserving existing signup info
+      // Store user data in localStorage; if email changes, create a fresh profile
       const existing = (() => {
         try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; }
       })();
       const fallbackName = (formData.email || '').split('@')[0] || 'User';
-      const mergedUser = {
-        ...existing,
-        name: existing.name || fallbackName,
+      const isSameUser = existing && existing.email === formData.email;
+      const baseName = isSameUser ? (existing.name || fallbackName) : fallbackName;
+      const freshUser = {
+        name: baseName,
         email: formData.email,
-        phoneNumber: existing.phoneNumber || '9876543210',
-        upiId: existing.upiId || `${(existing.name || fallbackName).toLowerCase().replace(/\s+/g, '')}@finable`,
-        accessibilityMode: existing.accessibilityMode || 'visual'
+        phoneNumber: '9876543210',
+        upiId: `${String(baseName).toLowerCase().replace(/\s+/g, '')}@finable`,
+        accessibilityMode: 'visual',
+        accountNumber: 'FIN' + Math.floor(Math.random() * 1000000000),
+        memberSince: new Date().toLocaleDateString()
       };
+      const mergedUser = isSameUser ? { ...existing, email: formData.email } : freshUser;
       localStorage.setItem('user', JSON.stringify(mergedUser));
+      try {
+        localStorage.setItem(`user:${formData.email}`, JSON.stringify(mergedUser));
+        localStorage.setItem('currentUserEmail', formData.email);
+      } catch {}
 
       setTimeout(() => {
         navigate('/dashboard');
@@ -123,31 +130,33 @@ const Login = () => {
   }
 
   return (
-    <Container maxWidth="sm" sx={{ mt: 4 }}>
-      <Button
-        startIcon={<ArrowBack />}
-        onClick={() => navigate('/')}
-        sx={{ mb: 2 }}
-        aria-label="Back to home"
-      >
-        Back to Home
-      </Button>
+    <Container maxWidth="sm" sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
+        <Box sx={{ width: '100%', maxWidth: 520, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center', margin: '0 auto' }}>
+          <Button
+            startIcon={<ArrowBack />}
+            onClick={() => navigate('/')}
+            sx={{ mb: 2, alignSelf: 'flex-start' }}
+            aria-label="Back to home"
+          >
+            Back to Home
+          </Button>
 
-      <Card>
-        <CardContent>
-          <Box sx={{ textAlign: 'center', mb: 3 }}>
-            <Typography
-              variant="h4"
-              component="h1"
-              gutterBottom
-              sx={{ fontSize: preferences.fontSize === 'large' ? '2rem' : '1.5rem' }}
-            >
-              Welcome Back to FinAble
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              Sign in to access your accessible banking dashboard
-            </Typography>
-          </Box>
+          <Card sx={{ maxWidth: 520, width: '100%', border: 'none' }}>
+            <CardContent>
+              <Box sx={{ textAlign: 'center', mb: 3 }}>
+                <Typography
+                  variant="h4"
+                  component="h1"
+                  gutterBottom
+                  sx={{ fontSize: preferences.fontSize === 'large' ? '2rem' : '1.5rem' }}
+                >
+                  Welcome Back to FinAble
+                </Typography>
+                <Typography variant="body1" color="text.secondary">
+                  Sign in to access your accessible banking dashboard
+                </Typography>
+              </Box>
 
           <Box component="form" onSubmit={handleSubmit}>
             <TextField
@@ -158,16 +167,28 @@ const Login = () => {
               error={!!errors.email}
               helperText={errors.email}
               placeholder="Enter your email address"
+              className="glass-input"
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <Email sx={{ color: 'text.secondary' }} />
+                    <Email sx={{ color: '#1e293b' }} />
                   </InputAdornment>
                 )
               }}
               aria-label="Email address"
               sx={{
                 mb: 3,
+                '& .MuiOutlinedInput-root': {
+                  position: 'relative',
+                  zIndex: 1
+                },
+                '& .MuiInputBase-input': {
+                  paddingLeft: '48px !important'
+                },
+                '& .MuiInputAdornment-root': {
+                  zIndex: 2,
+                  color: '#1e293b'
+                },
                 '& .MuiFormHelperText-root': {
                   color: '#d32f2f !important', // Explicit red color
                   fontSize: '0.875rem',
@@ -184,10 +205,11 @@ const Login = () => {
               error={!!errors.password}
               helperText={errors.password}
               placeholder="Enter your password"
+              className="glass-input"
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <Lock sx={{ color: 'text.secondary' }} />
+                    <Lock sx={{ color: '#1e293b' }} />
                   </InputAdornment>
                 ),
                 endAdornment: (
@@ -205,6 +227,17 @@ const Login = () => {
               aria-label="Password"
               sx={{
                 mb: 3,
+                '& .MuiOutlinedInput-root': {
+                  position: 'relative',
+                  zIndex: 1
+                },
+                '& .MuiInputBase-input': {
+                  paddingLeft: '48px !important'
+                },
+                '& .MuiInputAdornment-root': {
+                  zIndex: 2,
+                  color: '#1e293b'
+                },
                 '& .MuiFormHelperText-root': {
                   color: '#d32f2f !important', // Explicit red color
                   fontSize: '0.875rem',
@@ -234,29 +267,7 @@ const Login = () => {
               {loading ? 'Signing In...' : 'Sign In'}
             </Button>
 
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
-              <Link
-                component="button"
-                variant="body2"
-                onClick={() => {
-                  // Handle forgot password
-                  speak("Forgot password feature will be available soon.");
-                }}
-              >
-                Forgot Password?
-              </Link>
-              <Link
-                component="button"
-                variant="body2"
-                onClick={() => {
-                  // Handle voice login
-                  speak("Voice login feature will be available soon.");
-                }}
-              >
-                <Mic sx={{ mr: 0.5, fontSize: 16 }} />
-                Voice Login
-              </Link>
-            </Box>
+            {/* Removed auxiliary links (Forgot Password, Voice Login) as requested */}
 
             <Box sx={{ textAlign: 'center' }}>
               <Typography variant="body2">
@@ -271,8 +282,10 @@ const Login = () => {
               </Typography>
             </Box>
           </Box>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+        </Box>
+      </Box>
     </Container>
   );
 };

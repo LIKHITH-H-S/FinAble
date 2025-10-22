@@ -145,6 +145,7 @@
   animation: rotate 8s linear infinite;
   opacity: 0;
   transition: opacity 0.3s ease;
+  pointer-events: none;
 }
 
 .glass-card:hover::after {
@@ -563,12 +564,34 @@ body.high-contrast .glass-card {
   border: 2px solid rgba(255, 255, 255, 0.9) !important;
 }
 
-/* White focus states for accessibility */
+/* Focus states: avoid visible outlines on glass containers; keep keyboard focus on buttons via :focus-visible rules above */
 .glass:focus,
-.glass-card:focus,
-.glass-button:focus {
-  outline: 3px solid rgba(255, 255, 255, 0.6);
-  outline-offset: 2px;
+.glass-card:focus {
+  outline: none !important;
+  outline-offset: 0 !important;
+}
+
+/* Remove default browser/MUI focus ring on cards */
+.MuiCard-root:focus,
+.MuiCard-root:focus-visible,
+.MuiCard-root:focus-within {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Also suppress on generic Paper containers */
+.MuiPaper-root:focus,
+.MuiPaper-root:focus-visible,
+.MuiPaper-root:focus-within {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* App-scoped fallback: remove blue focus ring anywhere inside the app background container */
+.app-glass-bg *:focus,
+.app-glass-bg *:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 /* White scrollbar */
