@@ -35,6 +35,7 @@ import {
   AccountCircle
 } from '@mui/icons-material';
 import { useAccessibility } from '../contexts/AccessibilityContext';
+import DashboardHearing from './DashboardHearing';
 
 const DashboardMotor = () => {
   const navigate = useNavigate();
@@ -618,4 +619,4 @@ const DashboardMotor = () => {
   );
 };
 
-export default DashboardMotor;
+export default DashboardHearing;
