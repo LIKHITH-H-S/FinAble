@@ -2,6 +2,7 @@ const express = require('express');
 const { body, validationResult } = require('express-validator');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const protect = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -167,9 +168,9 @@ router.post('/login', [
 // @route   GET /api/auth/profile
 // @desc    Get current user profile
 // @access  Private
-router.get('/profile', async (req, res) => {
+router.get('/profile', protect, async (req, res) => {
   try {
-    const user = await User.findById(req.user.userId);
+    const user = await User.findById(req.user._id);
 
     if (!user) {
       return res.status(404).json({
@@ -199,7 +200,7 @@ router.put('/profile', [
   body('preferences.language').optional().isIn(['en', 'hi', 'other']),
   body('preferences.ttsSpeed').optional().isIn(['slow', 'medium', 'fast']),
   body('preferences.fontSize').optional().isIn(['small', 'medium', 'large'])
-], async (req, res) => {
+], protect, async (req, res) => {
   try {
     // Check validation errors
     const errors = validationResult(req);
@@ -210,7 +211,7 @@ router.put('/profile', [
       });
     }
 
-    const user = await User.findById(req.user.userId);
+    const user = await User.findById(req.user._id);
 
     if (!user) {
       return res.status(404).json({

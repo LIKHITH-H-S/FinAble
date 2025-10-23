@@ -48,10 +48,12 @@ import { useAccessibility } from '../contexts/AccessibilityContext';
 const DashboardHearing = () => {
   const navigate = useNavigate();
   const { preferences, updatePreference } = useAccessibility();
+  const currentEmail = (() => { try { return localStorage.getItem('currentUserEmail') || ''; } catch { return ''; } })();
 
   // Initialize balance and transactions from localStorage or default
   const [balance, setBalance] = useState(() => {
-    const savedBalance = localStorage.getItem('userBalance');
+    const key = currentEmail ? `userBalance:${currentEmail}` : 'userBalance';
+    const savedBalance = localStorage.getItem(key);
     if (savedBalance) {
       return parseFloat(savedBalance);
     }
@@ -66,7 +68,8 @@ const DashboardHearing = () => {
   });
 
   const [transactions, setTransactions] = useState(() => {
-    const savedTransactions = localStorage.getItem('userTransactions');
+    const key = currentEmail ? `userTransactions:${currentEmail}` : 'userTransactions';
+    const savedTransactions = localStorage.getItem(key);
     return savedTransactions ? JSON.parse(savedTransactions) : [
       {
         id: 1,
@@ -241,15 +244,17 @@ const DashboardHearing = () => {
   // Persist balance and transactions for app-wide consistency
   useEffect(() => {
     try {
-      localStorage.setItem('userBalance', String(balance));
+      const key = currentEmail ? `userBalance:${currentEmail}` : 'userBalance';
+      localStorage.setItem(key, String(balance));
     } catch {}
-  }, [balance]);
+  }, [balance, currentEmail]);
 
   useEffect(() => {
     try {
-      localStorage.setItem('userTransactions', JSON.stringify(transactions));
+      const key = currentEmail ? `userTransactions:${currentEmail}` : 'userTransactions';
+      localStorage.setItem(key, JSON.stringify(transactions));
     } catch {}
-  }, [transactions]);
+  }, [transactions, currentEmail]);
 
   const handleSendMoney = async () => {
     if (sendMoneyAmount && sendMoneyRecipient) {

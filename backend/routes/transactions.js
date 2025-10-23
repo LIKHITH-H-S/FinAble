@@ -2,12 +2,12 @@ const express = require('express');
 const { body, validationResult } = require('express-validator');
 const Transaction = require('../models/Transaction');
 const Account = require('../models/Account');
-const { protect } = require('../middleware/auth');
+const protect = require('../middleware/auth');
 
 const router = express.Router();
 
-// Apply auth middleware to all routes (disabled for development)
-// router.use(protect);
+// Apply auth middleware to all routes
+router.use(protect);
 
 // @route   POST /api/transactions/send
 // @desc    Send money to another account
