@@ -32,7 +32,13 @@ import {
   Logout,
   ArrowForward,
   Person,
-  AccountCircle
+  AccountCircle,
+  Schedule,
+  Notifications,
+  Refresh,
+  Mic,
+  People,
+  Accessibility
 } from '@mui/icons-material';
 import { useAccessibility } from '../contexts/AccessibilityContext';
 import DashboardHearing from './DashboardHearing';
@@ -166,6 +172,22 @@ const DashboardCognitive = () => {
 
   const handleLogoutClick = () => {
     handleProfileMenuClose();
+    try {
+      // Clear all user-related data for clean logout
+      localStorage.removeItem('currentUserEmail');
+      localStorage.removeItem('user');
+      localStorage.removeItem('userBalance');
+      localStorage.removeItem('userTransactions');
+      localStorage.removeItem('plannedPayments');
+      localStorage.removeItem('billReminders');
+      localStorage.removeItem('token');
+      // Clear UPI PIN as well
+      const userEmail = user?.email || '';
+      if (userEmail) {
+        localStorage.removeItem(`upiPin:${userEmail}`);
+        localStorage.removeItem(`user:${userEmail}`);
+      }
+    } catch {}
     navigate('/');
   };
 
@@ -233,7 +255,22 @@ const DashboardCognitive = () => {
             FinAble
           </Typography>
           <Box sx={{ display: 'flex', gap: 1 }}>
-            {/* Voice/TTS controls removed on non-Visual dashboards */}
+            {/* Elderly Assistance Button - Only for Cognitive Users (this is the cognitive dashboard) */}
+            {user.accessibilityMode === 'cognitive' && (
+              <IconButton
+                className="glass-accessibility-toggle"
+                onClick={() => navigate('/elderly-assistance')}
+                aria-label="Elderly Assistance"
+                sx={{
+                  borderRadius: 0,
+                  '&:hover': {
+                    backgroundColor: 'transparent'
+                  }
+                }}
+              >
+                <Accessibility />
+              </IconButton>
+            )}
             <IconButton
               className="glass-accessibility-toggle"
               onClick={handleProfileMenuOpen}
@@ -335,6 +372,604 @@ const DashboardCognitive = () => {
               💡 Take your time. Each step has clear instructions. Click on any button to see what it does.
             </Typography>
           </Box>
+        </Box>
+
+        {/* Cognitive Assistance Features */}
+        <Box className="glass-fade-in" sx={{ mb: 6 }}>
+          <Typography
+            variant="h5"
+            gutterBottom
+            sx={{
+              fontSize: '2rem',
+              fontWeight: 600,
+              mb: 3,
+              color: '#f59e0b'
+            }}
+          >
+            🧠 Cognitive Assistance
+          </Typography>
+
+          <Grid container spacing={4}>
+            <Grid item xs={12} sm={6} md={3}>
+              <Card
+                className="glass-card"
+                sx={{
+                  height: '100%',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  minHeight: 200,
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 6,
+                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+                  },
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)'
+                  }
+                }}
+              >
+                <CardContent sx={{ textAlign: 'center', p: 3 }}>
+                  <Box
+                    sx={{
+                      mb: 3,
+                      p: 2,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                      color: 'white',
+                      width: 70,
+                      height: 70,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mx: 'auto',
+                      boxShadow: '0 8px 25px rgba(0,0,0,0.2)',
+                      transform: 'scale(1)',
+                      transition: 'transform 0.3s ease',
+                      '&:hover': {
+                        transform: 'scale(1.15) rotate(5deg)'
+                      }
+                    }}
+                  >
+                    <Schedule fontSize="large" sx={{ fontSize: '2rem' }} />
+                  </Box>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{
+                      fontSize: '1.3rem',
+                      fontWeight: 700,
+                      mb: 2
+                    }}
+                  >
+                    📅 Plan Payments
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{
+                      fontSize: '1rem',
+                      lineHeight: 1.6
+                    }}
+                  >
+                    Schedule your payments in advance and never miss a due date
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <Card
+                className="glass-card"
+                sx={{
+                  height: '100%',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  minHeight: 200,
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 6,
+                    background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)'
+                  },
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)'
+                  }
+                }}
+              >
+                <CardContent sx={{ textAlign: 'center', p: 3 }}>
+                  <Box
+                    sx={{
+                      mb: 3,
+                      p: 2,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                      color: 'white',
+                      width: 70,
+                      height: 70,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mx: 'auto',
+                      boxShadow: '0 8px 25px rgba(0,0,0,0.2)',
+                      transform: 'scale(1)',
+                      transition: 'transform 0.3s ease',
+                      '&:hover': {
+                        transform: 'scale(1.15) rotate(5deg)'
+                      }
+                    }}
+                  >
+                    <Notifications fontSize="large" sx={{ fontSize: '2rem' }} />
+                  </Box>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{
+                      fontSize: '1.3rem',
+                      fontWeight: 700,
+                      mb: 2
+                    }}
+                  >
+                    🔔 Bill Reminders
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{
+                      fontSize: '1rem',
+                      lineHeight: 1.6
+                    }}
+                  >
+                    Get notified about upcoming bills and payment deadlines
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <Card
+                className="glass-card"
+                sx={{
+                  height: '100%',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  minHeight: 200,
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 6,
+                    background: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)'
+                  },
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)'
+                  }
+                }}
+              >
+                <CardContent sx={{ textAlign: 'center', p: 3 }}>
+                  <Box
+                    sx={{
+                      mb: 3,
+                      p: 2,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
+                      color: 'white',
+                      width: 70,
+                      height: 70,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mx: 'auto',
+                      boxShadow: '0 8px 25px rgba(0,0,0,0.2)',
+                      transform: 'scale(1)',
+                      transition: 'transform 0.3s ease',
+                      '&:hover': {
+                        transform: 'scale(1.15) rotate(5deg)'
+                      }
+                    }}
+                  >
+                    <Refresh fontSize="large" sx={{ fontSize: '2rem' }} />
+                  </Box>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{
+                      fontSize: '1.3rem',
+                      fontWeight: 700,
+                      mb: 2
+                    }}
+                  >
+                    🔄 Repeat Transaction
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{
+                      fontSize: '1rem',
+                      lineHeight: 1.6
+                    }}
+                  >
+                    Quickly repeat your last successful transaction
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <Card
+                className="glass-card"
+                sx={{
+                  height: '100%',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  minHeight: 200,
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 6,
+                    background: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)'
+                  },
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)'
+                  }
+                }}
+              >
+                <CardContent sx={{ textAlign: 'center', p: 3 }}>
+                  <Box
+                    sx={{
+                      mb: 3,
+                      p: 2,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)',
+                      color: 'white',
+                      width: 70,
+                      height: 70,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mx: 'auto',
+                      boxShadow: '0 8px 25px rgba(0,0,0,0.2)',
+                      transform: 'scale(1)',
+                      transition: 'transform 0.3s ease',
+                      '&:hover': {
+                        transform: 'scale(1.15) rotate(5deg)'
+                      }
+                    }}
+                  >
+                    <People fontSize="large" sx={{ fontSize: '2rem' }} />
+                  </Box>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{
+                      fontSize: '1.3rem',
+                      fontWeight: 700,
+                      mb: 2
+                    }}
+                  >
+                    👥 Trusted Contact
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{
+                      fontSize: '1rem',
+                      lineHeight: 1.6
+                    }}
+                  >
+                    Set up trusted contacts for additional security and support
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <Card
+                className="glass-card"
+                sx={{
+                  height: '100%',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  minHeight: 200,
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 6,
+                    background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)'
+                  },
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)'
+                  }
+                }}
+              >
+                <CardContent sx={{ textAlign: 'center', p: 3 }}>
+                  <Box
+                    sx={{
+                      mb: 3,
+                      p: 2,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                      color: 'white',
+                      width: 70,
+                      height: 70,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mx: 'auto',
+                      boxShadow: '0 8px 25px rgba(0,0,0,0.2)',
+                      transform: 'scale(1)',
+                      transition: 'transform 0.3s ease',
+                      '&:hover': {
+                        transform: 'scale(1.15) rotate(5deg)'
+                      }
+                    }}
+                  >
+                    <Mic fontSize="large" sx={{ fontSize: '2rem' }} />
+                  </Box>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{
+                      fontSize: '1.3rem',
+                      fontWeight: 700,
+                      mb: 2
+                    }}
+                  >
+                    📅 Plan Payments
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{
+                      fontSize: '1rem',
+                      lineHeight: 1.6
+                    }}
+                  >
+                    Schedule your payments in advance and never miss a due date
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <Card
+                className="glass-card"
+                sx={{
+                  height: '100%',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  minHeight: 200,
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 6,
+                    background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)'
+                  },
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)'
+                  }
+                }}
+              >
+                <CardContent sx={{ textAlign: 'center', p: 3 }}>
+                  <Box
+                    sx={{
+                      mb: 3,
+                      p: 2,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                      color: 'white',
+                      width: 70,
+                      height: 70,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mx: 'auto',
+                      boxShadow: '0 8px 25px rgba(0,0,0,0.2)',
+                      transform: 'scale(1)',
+                      transition: 'transform 0.3s ease',
+                      '&:hover': {
+                        transform: 'scale(1.15) rotate(5deg)'
+                      }
+                    }}
+                  >
+                    <Mic fontSize="large" sx={{ fontSize: '2rem' }} />
+                  </Box>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{
+                      fontSize: '1.3rem',
+                      fontWeight: 700,
+                      mb: 2
+                    }}
+                  >
+                    🔔 Bill Reminders
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{
+                      fontSize: '1rem',
+                      lineHeight: 1.6
+                    }}
+                  >
+                    Get notified about upcoming bills and payment deadlines
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <Card
+                className="glass-card"
+                sx={{
+                  height: '100%',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  minHeight: 200,
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 6,
+                    background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)'
+                  },
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)'
+                  }
+                }}
+              >
+                <CardContent sx={{ textAlign: 'center', p: 3 }}>
+                  <Box
+                    sx={{
+                      mb: 3,
+                      p: 2,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                      color: 'white',
+                      width: 70,
+                      height: 70,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mx: 'auto',
+                      boxShadow: '0 8px 25px rgba(0,0,0,0.2)',
+                      transform: 'scale(1)',
+                      transition: 'transform 0.3s ease',
+                      '&:hover': {
+                        transform: 'scale(1.15) rotate(5deg)'
+                      }
+                    }}
+                  >
+                    <Mic fontSize="large" sx={{ fontSize: '2rem' }} />
+                  </Box>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{
+                      fontSize: '1.3rem',
+                      fontWeight: 700,
+                      mb: 2
+                    }}
+                  >
+                    🔄 Repeat Transaction
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{
+                      fontSize: '1rem',
+                      lineHeight: 1.6
+                    }}
+                  >
+                    Quickly repeat your last successful transaction
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <Card
+                className="glass-card"
+                sx={{
+                  height: '100%',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  minHeight: 200,
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 6,
+                    background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)'
+                  },
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)'
+                  }
+                }}
+              >
+                <CardContent sx={{ textAlign: 'center', p: 3 }}>
+                  <Box
+                    sx={{
+                      mb: 3,
+                      p: 2,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                      color: 'white',
+                      width: 70,
+                      height: 70,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mx: 'auto',
+                      boxShadow: '0 8px 25px rgba(0,0,0,0.2)',
+                      transform: 'scale(1)',
+                      transition: 'transform 0.3s ease',
+                      '&:hover': {
+                        transform: 'scale(1.15) rotate(5deg)'
+                      }
+                    }}
+                  >
+                    <Mic fontSize="large" sx={{ fontSize: '2rem' }} />
+                  </Box>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{
+                      fontSize: '1.3rem',
+                      fontWeight: 700,
+                      mb: 2
+                    }}
+                  >
+                    👥 Trusted Contact
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{
+                      fontSize: '1rem',
+                      lineHeight: 1.6
+                    }}
+                  >
+                    Set up trusted contacts for additional security and support
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+          </Grid>
         </Box>
 
         {/* Quick Actions */}

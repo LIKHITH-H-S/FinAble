@@ -58,28 +58,42 @@ app.use('*', (req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
 
-// Connect to MongoDB (Atlas)
-const mongoUri = process.env.MONGODB_URI;
-if (!mongoUri) {
-  console.error('❌ MONGODB_URI is not set. Please add your MongoDB Atlas connection string to the environment.');
-  process.exit(1);
+// Connect to MongoDB (Atlas) - Optional for development
+const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/finable';
+const jwtSecret = process.env.JWT_SECRET || 'fallback-secret-key-for-development-only';
+
+if (!process.env.MONGODB_URI) {
+  console.warn('⚠️  MONGODB_URI not set. Using local MongoDB fallback. For production, please set MONGODB_URI in .env file.');
 }
 
-mongoose.connect(mongoUri, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => {
-  console.log('✅ Connected to MongoDB');
-  // console.log('Mongo connection host:', mongoose.connection.host);
-  // console.log('Mongo database name:', mongoose.connection.name);
+if (!process.env.JWT_SECRET) {
+  console.warn('⚠️  JWT_SECRET not set. Using fallback key. For production, please set JWT_SECRET in .env file.');
+}
+
+// Try to connect to MongoDB, but don't fail if it's not available
+if (process.env.MONGODB_URI) {
+  mongoose.connect(mongoUri, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  })
+  .then(() => {
+    console.log('✅ Connected to MongoDB');
+    startServer();
+  })
+  .catch((error) => {
+    console.error('❌ MongoDB connection error:', error);
+    console.log('🚀 Starting server in development mode without database...');
+    startServer();
+  });
+} else {
+  console.log('🚀 Starting server in development mode without database...');
+  startServer();
+}
+
+function startServer() {
   app.listen(PORT, () => {
     console.log(`🚀 FinAble Backend running on port ${PORT}`);
   });
-})
-.catch((error) => {
-  console.error('❌ MongoDB connection error:', error);
-  process.exit(1);
-});
+}
 
 module.exports = app;

@@ -120,33 +120,25 @@ const SignUp = () => {
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      const signupData = {
-        name: formData.fullName,
-        mobile: formData.phoneNumber,
-        email: formData.email,
-        password: formData.password,
-        accessibilityMode: formData.accessibilityMode || 'visual',
-        preferences: {}
-      };
-
-      const response = await authAPI.signup(signupData);
-
-      // Store token and user data (namespaced per email and mark active user)
-      const baseName = response.data.user.name || (response.data.user.email || '').split('@')[0] || 'User';
+      // For development without backend, create user data locally
+      const baseName = formData.fullName || (formData.email || '').split('@')[0] || 'User';
       const userData = {
         name: baseName,
-        email: response.data.user.email,
+        email: formData.email,
         phoneNumber: formData.phoneNumber,
         upiId: `${String(baseName).toLowerCase().replace(/\s+/g, '')}@finable`,
         accessibilityMode: formData.accessibilityMode || 'visual',
         accountNumber: 'FIN' + Math.floor(Math.random() * 1000000000),
         memberSince: new Date().toLocaleDateString()
       };
-      localStorage.setItem('token', response.data.token);
+
+      // Store user data in localStorage
       localStorage.setItem('user', JSON.stringify(userData));
       try {
-        localStorage.setItem(`user:${userData.email}`, JSON.stringify(userData));
-        localStorage.setItem('currentUserEmail', userData.email);
+        localStorage.setItem(`user:${formData.email}`, JSON.stringify(userData));
+        localStorage.setItem('currentUserEmail', formData.email);
+        localStorage.setItem('userBalance', '30000.00');
+        localStorage.setItem('token', 'mock-jwt-token-for-development');
       } catch {}
 
       setSuccess(true);
@@ -157,13 +149,8 @@ const SignUp = () => {
       }, 2000);
     } catch (error) {
       console.error('Signup error:', error);
-      if (error.response?.status === 401) {
-        // Token expired or invalid, redirect to login
-        navigate('/login');
-        return;
-      }
       setErrors({
-        submit: error.response?.data?.error || 'Failed to create account. Please try again.'
+        submit: 'Failed to create account. Please try again.'
       });
     } finally {
       setLoading(false);

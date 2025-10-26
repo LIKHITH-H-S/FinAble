@@ -78,27 +78,42 @@ const Login = () => {
 
       setSuccess(true);
 
-      // Store user data in localStorage; if email changes, create a fresh profile
-      const existing = (() => {
-        try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; }
+      // For development without backend, load existing user or create new one
+      const existingUser = (() => {
+        try {
+          const currentEmail = localStorage.getItem('currentUserEmail');
+          if (currentEmail) {
+            const userData = localStorage.getItem(`user:${currentEmail}`);
+            if (userData) return JSON.parse(userData);
+          }
+          const userData = localStorage.getItem('user');
+          if (userData) return JSON.parse(userData);
+        } catch {}
+        return null;
       })();
+
       const fallbackName = (formData.email || '').split('@')[0] || 'User';
-      const isSameUser = existing && existing.email === formData.email;
-      const baseName = isSameUser ? (existing.name || fallbackName) : fallbackName;
+      const isSameUser = existingUser && existingUser.email === formData.email;
+
+      // Preserve existing accessibility mode or default to visual
+      const savedAccessibilityMode = existingUser?.accessibilityMode || 'visual';
+
+      const baseName = isSameUser ? (existingUser.name || fallbackName) : fallbackName;
       const freshUser = {
         name: baseName,
         email: formData.email,
         phoneNumber: '9876543210',
         upiId: `${String(baseName).toLowerCase().replace(/\s+/g, '')}@finable`,
-        accessibilityMode: 'visual',
+        accessibilityMode: savedAccessibilityMode,
         accountNumber: 'FIN' + Math.floor(Math.random() * 1000000000),
         memberSince: new Date().toLocaleDateString()
       };
-      const mergedUser = isSameUser ? { ...existing, email: formData.email } : freshUser;
+      const mergedUser = isSameUser ? { ...existingUser, email: formData.email } : freshUser;
       localStorage.setItem('user', JSON.stringify(mergedUser));
       try {
         localStorage.setItem(`user:${formData.email}`, JSON.stringify(mergedUser));
         localStorage.setItem('currentUserEmail', formData.email);
+        localStorage.setItem('token', 'mock-jwt-token-for-development');
       } catch {}
 
       setTimeout(() => {

@@ -39,7 +39,8 @@ import {
   ArrowForward,
   Person,
   VolumeUp,
-  AccountCircle
+  AccountCircle,
+  Accessibility
 } from '@mui/icons-material';
 import { useAccessibility } from '../contexts/AccessibilityContext';
 import DashboardHearing from './DashboardHearing';
@@ -488,7 +489,20 @@ const DashboardVisual = () => {
     speak("Logging out");
     handleProfileMenuClose();
     try {
+      // Clear all user-related data for clean logout
       localStorage.removeItem('currentUserEmail');
+      localStorage.removeItem('user');
+      localStorage.removeItem('userBalance');
+      localStorage.removeItem('userTransactions');
+      localStorage.removeItem('plannedPayments');
+      localStorage.removeItem('billReminders');
+      localStorage.removeItem('token');
+      // Clear UPI PIN as well
+      const userEmail = user?.email || '';
+      if (userEmail) {
+        localStorage.removeItem(`upiPin:${userEmail}`);
+        localStorage.removeItem(`user:${userEmail}`);
+      }
     } catch {}
     navigate('/');
   };
@@ -589,6 +603,22 @@ const DashboardVisual = () => {
             FinAble
           </Typography>
           <Box sx={{ display: 'flex', gap: 1 }}>
+            {/* Elderly Assistance Button - Only for Cognitive Users */}
+            {user.accessibilityMode === 'cognitive' && (
+              <IconButton
+                className="glass-accessibility-toggle"
+                onClick={() => navigate('/elderly-assistance')}
+                aria-label="Elderly Assistance"
+                sx={{
+                  borderRadius: 0,
+                  '&:hover': {
+                    backgroundColor: 'transparent'
+                  }
+                }}
+              >
+                <Accessibility />
+              </IconButton>
+            )}
             <IconButton
               className="glass-accessibility-toggle"
               onClick={handleProfileMenuOpen}

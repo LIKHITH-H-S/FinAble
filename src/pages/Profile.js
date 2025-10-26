@@ -1,14 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Box, Container, Typography, Card, CardContent, Grid, Chip, Avatar, Divider, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from '@mui/material';
 import { AccountCircle, Email, Phone, CreditCard, Lock } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { authAPI } from '../services/api';
 
 const Profile = () => {
   const navigate = useNavigate();
   const [pinOpen, setPinOpen] = useState(false);
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
-  const user = useMemo(() => {
+  const [user, setUser] = useState(() => {
     const currentEmail = (() => { try { return localStorage.getItem('currentUserEmail') || ''; } catch { return ''; } })();
     const saved = (() => {
       try {
@@ -43,7 +44,54 @@ const Profile = () => {
       accessibilityMode: 'visual',
       memberSince: new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' })
     };
+  });
+
+  useEffect(() => {
+    const token = (() => { try { return localStorage.getItem('token') || ''; } catch { return ''; } })();
+    if (!token) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await authAPI.getProfile();
+        const srv = (res && res.data && res.data.user) ? res.data.user : {};
+        if (cancelled) return;
+        const preferredMode = (user && user.accessibilityMode) || srv.accessibilityMode || 'visual';
+        setUser(prev => {
+          const merged = {
+            ...prev,
+            name: srv.name || prev.name,
+            email: srv.email || prev.email,
+            phoneNumber: srv.mobile || srv.phoneNumber || prev.phoneNumber,
+            accessibilityMode: preferredMode
+          };
+          try {
+            if (merged.email) {
+              localStorage.setItem('user', JSON.stringify({
+                ...(JSON.parse(localStorage.getItem('user') || '{}')),
+                ...merged
+              }));
+              localStorage.setItem(`user:${merged.email}`, JSON.stringify(merged));
+              localStorage.setItem('currentUserEmail', merged.email);
+            }
+          } catch {}
+          return merged;
+        });
+        if ((srv.accessibilityMode || 'visual') !== preferredMode) {
+          try { await authAPI.updateProfile({ accessibilityMode: preferredMode }); } catch {}
+        }
+      } catch {}
+    })();
+    return () => { cancelled = true; };
   }, []);
+
+  const modeLabel = ({
+    visual: 'Visual Assistance',
+    hearing: 'Hearing Assistance',
+    motor: 'Motor Assistance',
+    cognitive: 'Simplified Interface',
+    mobility: 'Mobility Assistance',
+    custom: 'Custom Preferences'
+  }[user.accessibilityMode]) || user.accessibilityMode;
 
   return (
     <Box sx={{ minHeight: '100vh' }}>
@@ -75,7 +123,7 @@ const Profile = () => {
                 <Typography variant="body1" sx={{ fontWeight: 700, color: '#ffffff' }}>{user.memberSince}</Typography>
                 <Divider sx={{ my: 1, borderColor: 'rgba(255,255,255,0.2)' }} />
                 <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.9)' }}>Accessibility Mode:</Typography>
-                <Typography variant="body1" sx={{ fontWeight: 700, color: '#ffffff' }}>{user.accessibilityMode}</Typography>
+                <Typography variant="body1" sx={{ fontWeight: 700, color: '#ffffff' }}>{modeLabel}</Typography>
               </Grid>
             </Grid>
 

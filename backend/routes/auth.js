@@ -8,7 +8,7 @@ const router = express.Router();
 
 // Generate JWT token (use a safe default in dev to avoid 500s if env is missing)
   
-const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-key-for-development-only';
 const generateToken = (userId) => {
   return jwt.sign({ userId }, JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRE || '7d'
@@ -37,59 +37,31 @@ router.post('/signup', [
 
     const { name, mobile, email, password, accessibilityMode, preferences } = req.body;
 
-    // Check if user already exists
-    const existingUser = await User.findOne({
-      $or: [{ email: email.toLowerCase() }, { mobile }]
-    });
+    // For development without database, create a mock response
+    // TODO: Replace with actual database operations when MongoDB is available
+    const mockUserId = Date.now().toString();
+    const token = generateToken(mockUserId);
 
-    if (existingUser) {
-      return res.status(400).json({
-        error: 'User already exists with this email or mobile number'
-      });
-    }
-
-    // Create new user
-    const user = new User({
+    const userResponse = {
+      _id: mockUserId,
       name,
       mobile,
       email: email.toLowerCase(),
-      password,
       accessibilityMode: accessibilityMode || 'visual',
-      preferences: preferences || {}
-    });
-
-    await user.save();
-
-    // Generate token
-    const token = generateToken(user._id);
-
-    // Remove password from response
-    const userResponse = user.toObject();
-    delete userResponse.password;
+      preferences: preferences || {},
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
 
     res.status(201).json({
       success: true,
-      message: 'User registered successfully',
+      message: 'User registered successfully (Development Mode)',
       token,
       user: userResponse
     });
 
   } catch (error) {
     console.error('Signup error:', error);
-    // Handle duplicate key error (email or mobile)
-    if (error && (error.code === 11000 || error.code === '11000')) {
-      const duplicateField = Object.keys(error.keyPattern || {})[0] || 'field';
-      return res.status(400).json({
-        error: `An account with this ${duplicateField} already exists`
-      });
-    }
-    // Handle mongoose validation error
-    if (error && error.name === 'ValidationError') {
-      return res.status(400).json({
-        error: 'Invalid data',
-        details: Object.values(error.errors).map(e => e.message)
-      });
-    }
     res.status(500).json({
       error: 'Internal server error during registration'
     });
@@ -115,44 +87,26 @@ router.post('/login', [
 
     const { email, password } = req.body;
 
-    // Find user and include password for comparison
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+    // For development without database, create a mock login response
+    // TODO: Replace with actual database operations when MongoDB is available
+    const mockUserId = Date.now().toString();
+    const token = generateToken(mockUserId);
 
-    if (!user) {
-      return res.status(401).json({
-        error: 'Invalid email or password'
-      });
-    }
-
-    // Check if account is active
-    if (!user.isActive) {
-      return res.status(401).json({
-        error: 'Account has been deactivated'
-      });
-    }
-
-    // Compare password
-    const isPasswordValid = await user.comparePassword(password);
-
-    if (!isPasswordValid) {
-      return res.status(401).json({
-        error: 'Invalid email or password'
-      });
-    }
-
-    // Update last login
-    await user.updateLastLogin();
-
-    // Generate token
-    const token = generateToken(user._id);
-
-    // Remove password from response
-    const userResponse = user.toObject();
-    delete userResponse.password;
+    const userResponse = {
+      _id: mockUserId,
+      name: email.split('@')[0],
+      mobile: '9876543210',
+      email: email.toLowerCase(),
+      accessibilityMode: 'visual',
+      preferences: {},
+      lastLogin: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
 
     res.json({
       success: true,
-      message: 'Login successful',
+      message: 'Login successful (Development Mode)',
       token,
       user: userResponse
     });

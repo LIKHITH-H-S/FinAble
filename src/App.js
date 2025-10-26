@@ -7,6 +7,7 @@ import SignUp from './pages/SignUp';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
+import ElderlyAssistance from './pages/ElderlyAssistance';
 import AccessibilityProvider from './contexts/AccessibilityContext';
 
 const theme = createTheme({
@@ -65,6 +66,7 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/elderly-assistance" element={<ElderlyAssistance />} />
             </Routes>
           </Router>
         </div>
