@@ -21,12 +21,16 @@ import {
   Radio,
   FormControl,
   FormLabel,
+  InputLabel,
+  Select,
+  MenuItem,
   List,
   ListItem,
   ListItemText,
   ListItemIcon,
   Chip,
-  Alert
+  Alert,
+  CircularProgress
 } from '@mui/material';
 import {
   ArrowBack,
@@ -34,13 +38,20 @@ import {
   Payment,
   Notifications,
   Refresh,
-  People,
   Add,
   CalendarToday,
   Schedule,
   CheckCircle,
-  Error
+  Error,
+  Close,
+  Delete,
+  Phone,
+  Email,
+  PersonAdd,
+  PersonRemove,
+  ArrowForward
 } from '@mui/icons-material';
+import { transactionAPI, trustedContactsAPI } from '../services/api';
 
 const ElderlyAssistance = () => {
   const navigate = useNavigate();
@@ -133,6 +144,11 @@ const ElderlyAssistance = () => {
     return [];
   });
 
+  // API state for backend transactions
+  const [apiTransactions, setApiTransactions] = useState([]);
+  const [transactionsLoading, setTransactionsLoading] = useState(false);
+  const [transactionsError, setTransactionsError] = useState(null);
+
   // Dialog states
   const [planDialogOpen, setPlanDialogOpen] = useState(false);
   const [myPlansDialogOpen, setMyPlansDialogOpen] = useState(false);
@@ -150,6 +166,18 @@ const ElderlyAssistance = () => {
   const [newPin, setNewPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
 
+  // Trusted Contact state
+  const [showTrustedContact, setShowTrustedContact] = useState(false);
+  const [trustedContact, setTrustedContact] = useState(null);
+  const [newContact, setNewContact] = useState({
+    name: '',
+    mobileNumber: '',
+    relationship: 'Family'
+  });
+  const [isLoadingContact, setIsLoadingContact] = useState(false);
+  const [contactError, setContactError] = useState('');
+  const [contactStep, setContactStep] = useState(1); // 1: View, 2: Add/Edit, 3: Confirmation
+
   // Form states
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState('');
@@ -157,7 +185,7 @@ const ElderlyAssistance = () => {
   const [paymentMethod, setPaymentMethod] = useState('');
   const [planAmount, setPlanAmount] = useState('');
 
-  // Clear any existing fake data from localStorage on component mount
+  // Load initial data when component mounts
   useEffect(() => {
     // Clear fake transaction data from localStorage if it exists
     const existingData = localStorage.getItem('recentTransactions');
@@ -173,11 +201,57 @@ const ElderlyAssistance = () => {
           setRecentTransactions([]);
         }
       } catch (error) {
-        // If there's an error parsing, clear it
-        localStorage.removeItem('recentTransactions');
-        setRecentTransactions([]);
+        console.error('Error parsing transactions:', error);
       }
     }
+
+    // Load trusted contact
+    const loadTrustedContact = async () => {
+      try {
+        setIsLoadingContact(true);
+        const response = await trustedContactsAPI.getTrustedContacts();
+        if (response.data && Array.isArray(response.data.contacts) && response.data.contacts.length > 0) {
+          setTrustedContact(response.data.contacts[0]);
+        } else {
+          setTrustedContact(null);
+        }
+        setContactError('');
+      } catch (error) {
+        console.error('Error loading trusted contact:', error);
+        setContactError('Failed to load trusted contact. Please try again.');
+      } finally {
+        setIsLoadingContact(false);
+      }
+    };
+
+    loadTrustedContact();
+  }, []);
+
+  // Fetch transactions from backend API
+  useEffect(() => {
+    const fetchTransactions = async () => {
+      try {
+        setTransactionsLoading(true);
+        setTransactionsError(null);
+
+        const response = await transactionAPI.getRecentTransactions({
+          limit: 5,
+          type: 'repeatable'
+        });
+
+        if (response.data.success) {
+          setApiTransactions(response.data.transactions);
+        }
+      } catch (error) {
+        console.error('Error fetching transactions:', error);
+        setTransactionsError('Failed to load transaction history');
+        // Keep using localStorage data as fallback
+      } finally {
+        setTransactionsLoading(false);
+      }
+    };
+
+    fetchTransactions();
   }, []);
 
   const resetPlanDialog = () => {
@@ -247,11 +321,6 @@ const ElderlyAssistance = () => {
       title: 'Repeat Last Transaction',
       icon: <Refresh sx={{ fontSize: '3rem', color: '#2196f3' }} />,
       description: 'Repeat your most recent payment with PIN verification'
-    },
-    {
-      title: 'Trusted Contact',
-      icon: <People sx={{ fontSize: '3rem', color: '#9c27b0' }} />,
-      description: 'Manage your trusted contacts for assistance'
     }
   ];
 
@@ -411,55 +480,214 @@ const ElderlyAssistance = () => {
     setUpiPin('');
   };
 
-  const processRepeatPayment = () => {
-    if (selectedRepeatTransaction.amount <= balance) {
-      const newTransaction = {
-        id: Date.now(),
-        type: selectedRepeatTransaction.type,
-        amount: selectedRepeatTransaction.amount,
-        recipient: selectedRepeatTransaction.recipient,
-        date: new Date().toLocaleDateString(),
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        status: 'completed'
-      };
+  const processRepeatPayment = async () => {
+    try {
+      setTransactionsLoading(true);
 
-      // Update balance
-      setBalance(prev => prev - selectedRepeatTransaction.amount);
+      // Check if this is an API transaction (has MongoDB ID) or localStorage transaction
+      const isApiTransaction = selectedRepeatTransaction.id && selectedRepeatTransaction.id.match(/^[0-9a-fA-F]{24}$/);
 
-      // Add to recent transactions (keep only last 4)
-      setRecentTransactions(prev => [newTransaction, ...prev.slice(0, 3)]);
+      if (isApiTransaction) {
+        // Use backend API for API transactions
+        const response = await transactionAPI.repeatTransaction(selectedRepeatTransaction.id, {
+          location: 'Elderly Assistance Page',
+          deviceInfo: navigator.userAgent
+        });
 
-      // Save to localStorage
-      localStorage.setItem('userBalance', (balance - selectedRepeatTransaction.amount).toString());
-      localStorage.setItem('recentTransactions', JSON.stringify([newTransaction, ...recentTransactions.slice(0, 3)]));
+        if (response.data.success) {
+          // Add the repeated transaction to local state for immediate UI update
+          const newTransaction = {
+            id: selectedRepeatTransaction.id,
+            type: selectedRepeatTransaction.type,
+            amount: selectedRepeatTransaction.amount,
+            recipient: selectedRepeatTransaction.recipient,
+            date: new Date().toLocaleDateString(),
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            status: 'completed'
+          };
+
+          // Update balance
+          setBalance(prev => prev - selectedRepeatTransaction.amount);
+
+          // Add to recent transactions (keep only last 4)
+          setRecentTransactions(prev => [newTransaction, ...prev.slice(0, 3)]);
+
+          // Save to localStorage
+          localStorage.setItem('userBalance', (balance - selectedRepeatTransaction.amount).toString());
+          localStorage.setItem('recentTransactions', JSON.stringify([newTransaction, ...recentTransactions.slice(0, 3)]));
+
+          // Refresh API transactions to show updated data
+          const refreshResponse = await transactionAPI.getRecentTransactions({
+            limit: 5,
+            type: 'repeatable'
+          });
+
+          if (refreshResponse.data.success) {
+            setApiTransactions(refreshResponse.data.transactions);
+          }
+
+          alert(`✅ Successfully repeated ${selectedRepeatTransaction.type} payment of ₹${selectedRepeatTransaction.amount} to ${selectedRepeatTransaction.recipient}!`);
+        } else {
+          alert('❌ Failed to repeat transaction. Please try again.');
+        }
+      } else {
+        // Fallback to localStorage processing for local transactions
+        if (selectedRepeatTransaction.amount <= balance) {
+          const newTransaction = {
+            id: Date.now(),
+            type: selectedRepeatTransaction.type,
+            amount: selectedRepeatTransaction.amount,
+            recipient: selectedRepeatTransaction.recipient,
+            date: new Date().toLocaleDateString(),
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            status: 'completed'
+          };
+
+          // Update balance
+          setBalance(prev => prev - selectedRepeatTransaction.amount);
+
+          // Add to recent transactions (keep only last 4)
+          setRecentTransactions(prev => [newTransaction, ...prev.slice(0, 3)]);
+
+          // Save to localStorage
+          localStorage.setItem('userBalance', (balance - selectedRepeatTransaction.amount).toString());
+          localStorage.setItem('recentTransactions', JSON.stringify([newTransaction, ...recentTransactions.slice(0, 3)]));
+
+          alert(`✅ Successfully repeated ${selectedRepeatTransaction.type} payment of ₹${selectedRepeatTransaction.amount} to ${selectedRepeatTransaction.recipient}!`);
+        } else {
+          alert('❌ Insufficient balance to repeat this transaction');
+        }
+      }
+    } catch (error) {
+      console.error('Error repeating transaction:', error);
+      alert('❌ Error processing repeat transaction. Please try again.');
+    } finally {
+      setTransactionsLoading(false);
 
       // Reset and close
       setRepeatConfirmDialogOpen(false);
       setSelectedRepeatTransaction(null);
       setRepeatStep(1);
       setUpiPin('');
-
-      alert(`✅ Successfully repeated ${selectedRepeatTransaction.type} payment of ₹${selectedRepeatTransaction.amount} to ${selectedRepeatTransaction.recipient}!`);
-    } else {
-      alert('❌ Insufficient balance to repeat this transaction');
-      setRepeatConfirmDialogOpen(false);
-      setSelectedRepeatTransaction(null);
-      setRepeatStep(1);
     }
   };
-
 
   const handleRepeatConfirm = () => {
     setRepeatStep(2); // Move to PIN verification step
   };
 
-  const handleRepeatPinVerification = () => {
+  const handleRepeatPinVerification = async () => {
     if (upiPin && upiPin.length === 4) {
       // For elderly users, skip actual PIN verification and process payment directly
-      processRepeatPayment();
+      await processRepeatPayment();
     } else {
       alert('❌ Please enter a valid 4-digit PIN');
     }
+  };
+
+  const fetchTrustedContact = async () => {
+    try {
+      setIsLoadingContact(true);
+      const response = await trustedContactsAPI.getTrustedContacts();
+      
+      if (response.data && Array.isArray(response.data.contacts) && response.data.contacts.length > 0) {
+        setTrustedContact(response.data.contacts[0]);
+      } else {
+        setTrustedContact(null);
+      }
+      setContactError('');
+    } catch (error) {
+      console.error('Error fetching trusted contact:', error);
+      setContactError('Failed to load trusted contact. Please try again.');
+    } finally {
+      setIsLoadingContact(false);
+    }
+  };
+
+  const handleAddContact = async () => {
+    try {
+      setIsLoadingContact(true);
+      setContactError('');
+      
+      // Basic validation
+      if (!newContact.name.trim() || !newContact.mobileNumber.trim() || !newContact.relationship) {
+        setContactError('Please fill in all required fields');
+        return;
+      }
+      
+      // Validate mobile number (10 digits, Indian format)
+      if (!/^[6-9]\d{9}$/.test(newContact.mobileNumber)) {
+        setContactError('Please enter a valid 10-digit Indian mobile number');
+        return;
+      }
+      
+      // If we're in step 3 (confirmation), submit the form
+      if (contactStep === 3) {
+        await trustedContactsAPI.addTrustedContact({
+          name: newContact.name,
+          mobileNumber: newContact.mobileNumber,
+          relationship: newContact.relationship
+        });
+        
+        await fetchTrustedContact();
+        setContactStep(1); // Go back to view mode
+        
+        // Show success message
+        setContactError('');
+        alert('Trusted contact added successfully!');
+      } else {
+        // Otherwise, just move to the next step
+        setContactStep(contactStep + 1);
+      }
+    } catch (error) {
+      console.error('Error managing trusted contact:', error);
+      setContactError(error.response?.data?.error || error.message || 'An error occurred. Please try again.');
+    } finally {
+      setIsLoadingContact(false);
+    }
+  };
+
+  const handleRemoveContact = async () => {
+    if (!trustedContact) return;
+    
+    if (window.confirm(`Are you sure you want to remove ${trustedContact.name} as your trusted contact?`)) {
+      try {
+        setIsLoadingContact(true);
+        await trustedContactsAPI.removeTrustedContact(trustedContact._id);
+        setTrustedContact(null);
+        setContactError('');
+        setContactStep(1);
+        alert('Trusted contact removed successfully!');
+      } catch (error) {
+        console.error('Error removing trusted contact:', error);
+        setContactError(error.response?.data?.error || 'Failed to remove trusted contact. Please try again.');
+      } finally {
+        setIsLoadingContact(false);
+      }
+    }
+  };
+
+  const handleCallContact = () => {
+    if (trustedContact && trustedContact.mobileNumber) {
+      window.location.href = `tel:${trustedContact.mobileNumber}`;
+    }
+  };
+  
+  const startAddContact = () => {
+    setNewContact({
+      name: '',
+      mobileNumber: '',
+      relationship: 'Family'
+    });
+    setContactStep(2); // Start the add contact flow
+  };
+  
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setNewContact(prev => ({
+      ...prev,
+      [name]: value
+    }));
   };
 
   return (
@@ -590,6 +818,9 @@ const ElderlyAssistance = () => {
                     handleBillReminder();
                   } else if (option.title === 'Repeat Last Transaction') {
                     handleRepeatTransaction();
+                  } else if (option.title === 'Trusted Contact') {
+                    setShowTrustedContact(true);
+                    fetchTrustedContact();
                   }
                 }}
                 sx={{
@@ -1001,9 +1232,32 @@ const ElderlyAssistance = () => {
             Your most recent transaction:
           </Typography>
 
+          {transactionsLoading && (
+            <Box sx={{ textAlign: 'center', py: 4 }}>
+              <Typography variant="h6" sx={{ color: '#2196f3', mb: 2 }}>
+                🔄 Loading transaction history...
+              </Typography>
+              <Typography variant="body2" sx={{ color: '#666' }}>
+                Please wait while we fetch your recent transactions.
+              </Typography>
+            </Box>
+          )}
+
+          {transactionsError && (
+            <Alert severity="warning" sx={{ mb: 3 }}>
+              <Typography variant="body2">
+                {transactionsError}
+              </Typography>
+              <Typography variant="body2" sx={{ mt: 1 }}>
+                Using local transaction history as backup.
+              </Typography>
+            </Alert>
+          )}
+
           {(() => {
-            // Get only the most recent withdrawal transaction
-            const withdrawalTransactions = recentTransactions.filter(transaction =>
+            // Get the most recent transaction - prefer API data, fallback to localStorage
+            const lastApiTransaction = apiTransactions[0];
+            const lastLocalTransaction = recentTransactions.filter(transaction =>
               transaction.amount > 0 &&
               transaction.status === 'completed' &&
               (transaction.type.includes('Bill') ||
@@ -1011,9 +1265,10 @@ const ElderlyAssistance = () => {
                transaction.type.includes('Transfer') ||
                transaction.type.includes('Payment') ||
                transaction.type.includes('Ticket'))
-            );
+            )[0];
 
-            const lastTransaction = withdrawalTransactions[0]; // Most recent
+            // Use API transaction if available, otherwise fallback to localStorage
+            const lastTransaction = lastApiTransaction || lastLocalTransaction;
 
             if (!lastTransaction) {
               return (
@@ -1057,7 +1312,10 @@ const ElderlyAssistance = () => {
                   {lastTransaction.type === 'Mobile Recharge' ? '📱' :
                    lastTransaction.type === 'Electricity Bill' ? '⚡' :
                    lastTransaction.type === 'Money Transfer' ? '💰' :
-                   lastTransaction.type === 'Railway Ticket' ? '🎫' : '💳'}
+                   lastTransaction.type === 'Railway Ticket' ? '🎫' :
+                   lastTransaction.type === 'Flight Ticket' ? '✈️' :
+                   lastTransaction.type === 'UPI Payment' ? '🏦' :
+                   lastTransaction.type === 'Payment' ? '💳' : '💸'}
                 </Typography>
                 <Typography variant="h5" sx={{ fontWeight: 700, color: '#333', mb: 2 }}>
                   {lastTransaction.type}
@@ -1130,7 +1388,10 @@ const ElderlyAssistance = () => {
                     {selectedRepeatTransaction.type === 'Mobile Recharge' ? '📱' :
                      selectedRepeatTransaction.type === 'Electricity Bill' ? '⚡' :
                      selectedRepeatTransaction.type === 'Money Transfer' ? '💰' :
-                     selectedRepeatTransaction.type === 'Railway Ticket' ? '🎫' : '💳'}
+                     selectedRepeatTransaction.type === 'Railway Ticket' ? '🎫' :
+                     selectedRepeatTransaction.type === 'Flight Ticket' ? '✈️' :
+                     selectedRepeatTransaction.type === 'UPI Payment' ? '🏦' :
+                     selectedRepeatTransaction.type === 'Payment' ? '💳' : '💸'}
                   </Typography>
                   <Typography variant="h6" sx={{ fontWeight: 700, color: '#333', mb: 1 }}>
                     {selectedRepeatTransaction.type}
@@ -1200,9 +1461,21 @@ const ElderlyAssistance = () => {
                   }
                 }}
                 placeholder="0000"
+                disabled={transactionsLoading}
               />
               <Typography variant="body2" sx={{ mb: 2, color: '#666', textAlign: 'center' }}>
                 💡 For security, please enter your 4-digit UPI PIN
+              </Typography>
+            </Box>
+          )}
+
+          {transactionsLoading && repeatStep === 2 && (
+            <Box sx={{ textAlign: 'center', py: 2 }}>
+              <Typography variant="h6" sx={{ color: '#2196f3', mb: 2 }}>
+                ⏳ Processing repeat transaction...
+              </Typography>
+              <Typography variant="body2" sx={{ color: '#666' }}>
+                Please wait while we process your payment.
               </Typography>
             </Box>
           )}
@@ -1223,6 +1496,7 @@ const ElderlyAssistance = () => {
                 background: 'linear-gradient(135deg, #2196f3 0%, #1976d2 100%)',
                 '&:hover': { background: 'linear-gradient(135deg, #1976d2 0%, #1565c0 100%)' }
               }}
+              disabled={transactionsLoading}
             >
               🔄 Repeat Transaction
             </Button>
@@ -1231,7 +1505,7 @@ const ElderlyAssistance = () => {
             <Button
               onClick={handleRepeatPinVerification}
               variant="contained"
-              disabled={!upiPin || upiPin.length !== 4}
+              disabled={!upiPin || upiPin.length !== 4 || transactionsLoading}
               sx={{
                 background: 'linear-gradient(135deg, #4caf50 0%, #45a049 100%)',
                 '&:hover': { background: 'linear-gradient(135deg, #45a049 0%, #3d8b40 100%)' }
@@ -1239,6 +1513,265 @@ const ElderlyAssistance = () => {
             >
               ✅ Confirm Payment
             </Button>
+          )}
+        </DialogActions>
+      </Dialog>
+
+      {/* Trusted Contact Dialog */}
+      <Dialog
+        open={showTrustedContact}
+        onClose={() => {
+          setShowTrustedContact(false);
+          setContactStep(1); // Reset to view mode when closing
+        }}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>
+          <Box display="flex" justifyContent="space-between" alignItems="center">
+            <Typography variant="h6">
+              {contactStep === 1 ? '👥 My Trusted Contact' : '👥 Add Trusted Contact'}
+            </Typography>
+            <IconButton onClick={() => setShowTrustedContact(false)}>
+              <Close />
+            </IconButton>
+          </Box>
+        </DialogTitle>
+        <DialogContent>
+          {isLoadingContact ? (
+            <Box display="flex" justifyContent="center" my={4}>
+              <CircularProgress />
+            </Box>
+          ) : contactError ? (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {contactError}
+            </Alert>
+          ) : contactStep === 1 && trustedContact ? (
+            // View Mode
+            <Box>
+              <Box textAlign="center" mb={3}>
+                <AccountCircle sx={{ fontSize: 80, color: 'primary.main' }} />
+                <Typography variant="h5" mt={1}>
+                  {trustedContact.name}
+                </Typography>
+                <Typography color="textSecondary" gutterBottom>
+                  {trustedContact.relationship}
+                </Typography>
+                <Box mt={2}>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    startIcon={<Phone />}
+                    onClick={handleCallContact}
+                    sx={{ mr: 1, mb: 1 }}
+                  >
+                    Call {trustedContact.name.split(' ')[0]}
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    color="error"
+                    startIcon={<PersonRemove />}
+                    onClick={handleRemoveContact}
+                    sx={{ mb: 1 }}
+                  >
+                    Remove Contact
+                  </Button>
+                </Box>
+              </Box>
+              
+              <Box bgcolor="background.paper" p={2} borderRadius={1}>
+                <Typography variant="subtitle2" color="textSecondary" gutterBottom>
+                  Contact Information
+                </Typography>
+                <List>
+                  <ListItem>
+                    <ListItemIcon>
+                      <Phone color="primary" />
+                    </ListItemIcon>
+                    <ListItemText 
+                      primary="Mobile Number" 
+                      secondary={trustedContact.mobileNumber} 
+                    />
+                  </ListItem>
+                  <ListItem>
+                    <ListItemIcon>
+                      <AccountCircle color="primary" />
+                    </ListItemIcon>
+                    <ListItemText 
+                      primary="Relationship" 
+                      secondary={trustedContact.relationship} 
+                    />
+                  </ListItem>
+                </List>
+              </Box>
+            </Box>
+          ) : contactStep === 1 ? (
+            // No trusted contact - Show add button
+            <Box textAlign="center" py={4}>
+              <AccountCircle sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
+              <Typography variant="h6" gutterBottom>
+                No Trusted Contact Added
+              </Typography>
+              <Typography variant="body1" color="textSecondary" paragraph>
+                Add a trusted contact who can help you with transactions or be notified in case of emergencies.
+              </Typography>
+              <Button
+                variant="contained"
+                color="primary"
+                size="large"
+                startIcon={<PersonAdd />}
+                onClick={startAddContact}
+                sx={{ mt: 2 }}
+              >
+                Add Trusted Contact
+              </Button>
+            </Box>
+          ) : (
+            // Add/Edit Form (Steps 2 & 3)
+            <Box>
+              <Box mb={3}>
+                <Box display="flex" justifyContent="space-between" mb={2}>
+                  <Box 
+                    sx={{
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '50%',
+                      backgroundColor: contactStep >= 2 ? 'primary.main' : 'action.disabledBackground',
+                      color: contactStep >= 2 ? 'primary.contrastText' : 'text.secondary',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontWeight: 'bold'
+                    }}
+                  >
+                    1
+                  </Box>
+                  <Box 
+                    sx={{
+                      flex: 1,
+                      height: '2px',
+                      backgroundColor: contactStep >= 3 ? 'primary.main' : 'action.disabledBackground',
+                      alignSelf: 'center',
+                      mx: 1
+                    }}
+                  />
+                  <Box 
+                    sx={{
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '50%',
+                      backgroundColor: contactStep >= 3 ? 'primary.main' : 'action.disabledBackground',
+                      color: contactStep >= 3 ? 'primary.contrastText' : 'text.secondary',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontWeight: 'bold'
+                    }}
+                  >
+                    2
+                  </Box>
+                </Box>
+                <Typography variant="subtitle1" textAlign="center" mb={2}>
+                  {contactStep === 2 ? 'Enter Contact Details' : 'Review & Confirm'}
+                </Typography>
+              </Box>
+
+              {contactStep === 2 ? (
+                // Step 1: Enter Details
+                <Box>
+                  <TextField
+                    fullWidth
+                    label="Full Name"
+                    name="name"
+                    value={newContact.name}
+                    onChange={handleInputChange}
+                    margin="normal"
+                    required
+                    disabled={isLoadingContact}
+                  />
+                  
+                  <TextField
+                    fullWidth
+                    label="Mobile Number"
+                    name="mobileNumber"
+                    value={newContact.mobileNumber}
+                    onChange={handleInputChange}
+                    margin="normal"
+                    required
+                    type="tel"
+                    inputProps={{ maxLength: 10 }}
+                    disabled={isLoadingContact}
+                    placeholder="Enter 10-digit mobile number"
+                  />
+                  
+                  <FormControl fullWidth margin="normal" required>
+                    <InputLabel>Relationship</InputLabel>
+                    <Select
+                      name="relationship"
+                      value={newContact.relationship}
+                      onChange={handleInputChange}
+                      label="Relationship"
+                      disabled={isLoadingContact}
+                    >
+                      <MenuItem value="Family">Family</MenuItem>
+                      <MenuItem value="Friend">Friend</MenuItem>
+                      <MenuItem value="Caregiver">Caregiver</MenuItem>
+                      <MenuItem value="Son">Son</MenuItem>
+                      <MenuItem value="Daughter">Daughter</MenuItem>
+                      <MenuItem value="Husband">Husband</MenuItem>
+                      <MenuItem value="Wife">Wife</MenuItem>
+                      <MenuItem value="Sibling">Sibling</MenuItem>
+                      <MenuItem value="Other">Other</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Box>
+              ) : (
+                // Step 2: Review & Confirm
+                <Box>
+                  <Typography variant="subtitle2" color="textSecondary" gutterBottom>
+                    Please confirm the details:
+                  </Typography>
+                  <Box bgcolor="background.paper" p={2} borderRadius={1} mb={3}>
+                    <Typography><strong>Name:</strong> {newContact.name}</Typography>
+                    <Typography><strong>Mobile:</strong> {newContact.mobileNumber}</Typography>
+                    <Typography><strong>Relationship:</strong> {newContact.relationship}</Typography>
+                  </Box>
+                  <Typography variant="body2" color="textSecondary" paragraph>
+                    This person will be able to approve large transactions and assist with account recovery if needed.
+                  </Typography>
+                </Box>
+              )}
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          {contactStep === 1 ? (
+            // View mode actions
+            <Button 
+              onClick={() => setShowTrustedContact(false)}
+              color="primary"
+            >
+              Close
+            </Button>
+          ) : (
+            // Form mode actions
+            <>
+              <Button 
+                onClick={() => contactStep === 2 ? setContactStep(1) : setContactStep(2)}
+                disabled={isLoadingContact}
+              >
+                {contactStep === 2 ? 'Cancel' : 'Back'}
+              </Button>
+              <Button 
+                variant="contained" 
+                color="primary"
+                onClick={handleAddContact}
+                disabled={isLoadingContact}
+                startIcon={contactStep === 3 ? <CheckCircle /> : <ArrowForward />}
+              >
+                {isLoadingContact ? 'Saving...' : contactStep === 3 ? 'Confirm & Save' : 'Continue'}
+              </Button>
+            </>
           )}
         </DialogActions>
       </Dialog>

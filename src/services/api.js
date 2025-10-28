@@ -60,11 +60,20 @@ export const transactionAPI = {
   getTransactions: (params) => api.get('/transactions', { params }),
   getTransaction: (id) => api.get(`/transactions/${id}`),
   getTransactionStatus: (id) => api.get(`/transactions/${id}/status`),
+  getRecentTransactions: (params) => api.get('/transactions/recent', { params }),
+  repeatTransaction: (id, repeatData) => api.post(`/transactions/repeat/${id}`, repeatData),
 };
 
 // Health check
 export const healthAPI = {
   checkHealth: () => api.get('/health'),
+};
+
+// Trusted Contacts API calls
+export const trustedContactsAPI = {
+  getTrustedContacts: () => api.get('/trusted-contacts'),
+  addTrustedContact: (contactData) => api.post('/trusted-contacts', contactData),
+  removeTrustedContact: (id) => api.delete(`/trusted-contacts/${id}`),
 };
 
 export default api;

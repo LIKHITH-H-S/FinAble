@@ -263,4 +263,213 @@ router.get('/:id/status', async (req, res) => {
   }
 });
 
+// @route   GET /api/transactions/recent
+// @desc    Get recent transactions eligible for repeat
+// @access  Private
+router.get('/recent', async (req, res) => {
+  try {
+    const {
+      limit = 5,
+      type = 'repeatable' // Filter for transactions that can be repeated
+    } = req.query;
+
+    // Build filter for repeatable transactions
+    const filter = {
+      userId: req.user._id,
+      status: 'completed'
+    };
+
+    // Only include transaction types that make sense to repeat
+    const repeatableTypes = ['debit'];
+    const repeatableCategories = ['transfer', 'payment', 'bill', 'recharge', 'subscription'];
+
+    // For now, get all completed transactions and filter in the query
+    const transactions = await Transaction.find(filter)
+      .sort({ createdAt: -1 })
+      .limit(limit * 1)
+      .populate('fromAccountId', 'provider accountType');
+
+    // Filter for transactions that are eligible for repeat
+    const repeatableTransactions = transactions.filter(transaction => {
+      // Include debit transactions that are payments, transfers, bills, etc.
+      if (transaction.type === 'debit') {
+        // Check if it's a payment type transaction
+        return repeatableCategories.some(cat =>
+          transaction.category?.toLowerCase().includes(cat) ||
+          transaction.description?.toLowerCase().includes(cat) ||
+          transaction.to?.toLowerCase().includes(cat)
+        );
+      }
+      return false;
+    });
+
+    // If no repeatable transactions found, return the most recent transactions anyway
+    const result = repeatableTransactions.length > 0 ? repeatableTransactions : transactions.slice(0, 1);
+
+    res.json({
+      success: true,
+      transactions: result.map(transaction => {
+        // Helper function to detect if a string is a mobile number
+        const isMobileNumber = (str) => {
+          // Indian mobile number pattern: starts with 6,7,8,9 and has 10 digits
+          const mobilePattern = /^[6-9]\d{9}$/;
+          return mobilePattern.test(str.replace(/\D/g, ''));
+        };
+
+        // Helper function to detect if it's a UPI ID
+        const isUpiId = (str) => {
+          // UPI ID pattern: contains @ and common UPI handles
+          return str.includes('@') && (str.includes('ok') || str.includes('paytm') || str.includes('phonepe') || str.includes('gpay') || str.includes('amazon') || str.includes('upi'));
+        };
+
+        // Smart categorization based on multiple factors
+        let transactionType = 'Transfer'; // default
+
+        // Primary: Check recipient (to field)
+        if (isMobileNumber(transaction.to)) {
+          transactionType = 'Mobile Recharge';
+        } else if (isUpiId(transaction.to)) {
+          transactionType = 'UPI Payment';
+        }
+        // Secondary: Check category field
+        else if (transaction.category === 'payment') {
+          transactionType = 'Payment';
+        } else if (transaction.category === 'transfer') {
+          transactionType = 'Money Transfer';
+        }
+        // Tertiary: Check description for additional clues
+        else if (transaction.description) {
+          const descLower = transaction.description.toLowerCase();
+          if (descLower.includes('electricity') || descLower.includes('bill') || descLower.includes('power')) {
+            transactionType = 'Electricity Bill';
+          } else if (descLower.includes('mobile') || descLower.includes('recharge') || descLower.includes('airtel') || descLower.includes('jio') || descLower.includes('vi') || descLower.includes('vodafone')) {
+            transactionType = 'Mobile Recharge';
+          } else if (descLower.includes('ticket') || descLower.includes('train') || descLower.includes('railway') || descLower.includes('irctc')) {
+            transactionType = 'Railway Ticket';
+          } else if (descLower.includes('flight') || descLower.includes('airplane') || descLower.includes('airline')) {
+            transactionType = 'Flight Ticket';
+          }
+        }
+
+        return {
+          id: transaction._id,
+          type: transactionType,
+          amount: transaction.amount,
+          recipient: transaction.to,
+          toName: transaction.toName,
+          date: transaction.createdAt.toLocaleDateString(),
+          time: transaction.createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          status: transaction.status,
+          description: transaction.description,
+          category: transaction.category
+        };
+      }),
+      totalCount: result.length
+    });
+  } catch (error) {
+    console.error('Get transactions error:', error);
+    res.status(500).json({
+      error: 'Internal server error'
+    });
+  }
+});
+
+// @route   POST /api/transactions/repeat/:id
+// @desc    Repeat a specific transaction
+// @access  Private
+router.post('/repeat/:id', async (req, res) => {
+  try {
+    // Get the original transaction
+    const originalTransaction = await Transaction.findOne({
+      _id: req.params.id,
+      userId: req.user._id,
+      status: 'completed'
+    });
+
+    if (!originalTransaction) {
+      return res.status(404).json({
+        error: 'Original transaction not found'
+      });
+    }
+
+    // Find user's account
+    const account = await Account.findOne({ userId: req.user._id, isActive: true });
+
+    if (!account) {
+      return res.status(404).json({
+        error: 'No active account found'
+      });
+    }
+
+    // Check if user has sufficient balance (mock validation for now)
+    if (account.balanceCached < originalTransaction.amount) {
+      return res.status(400).json({
+        error: 'Insufficient balance'
+      });
+    }
+
+    // Create new transaction based on the original
+    const newTransaction = new Transaction({
+      userId: req.user._id,
+      fromAccountId: account._id,
+      to: originalTransaction.to,
+      toName: originalTransaction.toName,
+      amount: originalTransaction.amount,
+      type: originalTransaction.type,
+      category: originalTransaction.category,
+      description: `Repeat of: ${originalTransaction.description || originalTransaction.to}`,
+      status: 'pending',
+      metadata: {
+        originalTransactionId: originalTransaction._id,
+        location: req.body.location,
+        deviceInfo: req.get('User-Agent')
+      }
+    });
+
+    await newTransaction.save();
+
+    // Mock UPI processing (in real implementation, this would call UPI API)
+    setTimeout(async () => {
+      try {
+        // Simulate success/failure
+        const success = Math.random() > 0.1; // 90% success rate
+
+        if (success) {
+          await newTransaction.markCompleted();
+          // Update account balance (mock)
+          account.balanceCached -= originalTransaction.amount;
+          await account.save();
+        } else {
+          await newTransaction.markFailed('Payment declined by bank');
+        }
+      } catch (error) {
+        console.error('Repeat transaction processing error:', error);
+      }
+    }, 2000);
+
+    res.status(201).json({
+      success: true,
+      message: 'Repeat transaction initiated successfully',
+      transaction: {
+        id: newTransaction._id,
+        amount: newTransaction.amount,
+        to: newTransaction.to,
+        toName: newTransaction.toName,
+        status: newTransaction.status,
+        referenceId: newTransaction.referenceId,
+        originalTransaction: {
+          id: originalTransaction._id,
+          description: originalTransaction.description
+        }
+      }
+    });
+
+  } catch (error) {
+    console.error('Repeat transaction error:', error);
+    res.status(500).json({
+      error: 'Internal server error'
+    });
+  }
+});
+
 module.exports = router;

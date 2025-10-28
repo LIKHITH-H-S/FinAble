@@ -19,21 +19,30 @@ const protect = async (req, res, next) => {
 
     try {
       // Verify token with the same secret used for signing
-      const JWT_SECRET = process.env.JWT_SECRET;
+      const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-key-for-development-only';
       const decoded = jwt.verify(token, JWT_SECRET);
 
       // Get user from token
-      const user = await User.findById(decoded.userId).select('-password');
+      let user;
+      if (process.env.MONGODB_URI) {
+        // Production mode - use database
+        user = await User.findById(decoded.userId).select('-password');
 
-      if (!user) {
-        return res.status(401).json({
-          error: 'Token is not valid. User not found.'
-        });
-      }
+        if (!user) {
+          return res.status(401).json({
+            error: 'Token is not valid. User not found.'
+          });
+        }
 
-      if (!user.isActive) {
+        if (!user.isActive) {
+          return res.status(401).json({
+            error: 'User account is deactivated'
+          });
+        }
+      } else {
+        // Development mode - this shouldn't happen in normal flow since we handle auth in routes
         return res.status(401).json({
-          error: 'User account is deactivated'
+          error: 'Authentication not available in development mode without database'
         });
       }
 

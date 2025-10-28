@@ -351,6 +351,19 @@ const DashboardHearing = () => {
   const [svConfirm, setSvConfirm] = useState(false);
   const [svRef, setSvRef] = useState('');
 
+  // If navigated from Mobility Assistance "Open Savings Bank Account", auto-open the Savings dialog
+  useEffect(() => {
+    try {
+      const flag = localStorage.getItem('triggerOpenSavings');
+      if (flag) {
+        localStorage.removeItem('triggerOpenSavings');
+        setActiveTab('home');
+        setSavingsStep('welcome');
+        setSavingsOpen(true);
+      }
+    } catch {}
+  }, []);
+
   const apiBase = process.env.REACT_APP_API_URL || 'https://urbanecho-backend-production.up.railway.app';
 
   const loadJsPDF = async () => {
@@ -681,6 +694,22 @@ const DashboardHearing = () => {
                 className="glass-accessibility-toggle"
                 onClick={() => navigate('/elderly-assistance')}
                 aria-label="Elderly Assistance"
+                sx={{
+                  borderRadius: 0,
+                  '&:hover': {
+                    backgroundColor: 'transparent'
+                  }
+                }}
+              >
+                <Accessibility />
+              </IconButton>
+            )}
+            {/* Mobility Assistance Button - Only for Mobility Users */}
+            {user.accessibilityMode === 'mobility' && (
+              <IconButton
+                className="glass-accessibility-toggle"
+                onClick={() => navigate('/mobility-assistance')}
+                aria-label="Mobility Assistance"
                 sx={{
                   borderRadius: 0,
                   '&:hover': {

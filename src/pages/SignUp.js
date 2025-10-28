@@ -18,7 +18,7 @@ import {
   Checkbox,
   LinearProgress
 } from '@mui/material';
-import { ArrowBack, Person, Email, Phone, Lock, CheckCircle, Visibility, Hearing, Accessible, Psychology, Elderly, Settings } from '@mui/icons-material';
+import { ArrowBack, Person, Email, Phone, Lock, CheckCircle, Visibility, Hearing, Accessible, Psychology, Elderly } from '@mui/icons-material';
 import { useAccessibility } from '../contexts/AccessibilityContext';
 import { authAPI } from '../services/api';
 
@@ -414,15 +414,6 @@ const SignUp = () => {
                   color: '#8b5cf6',
                   bgColor: 'rgba(139, 92, 246, 0.1)',
                   borderColor: 'rgba(139, 92, 246, 0.3)'
-                },
-                {
-                  id: 'custom',
-                  title: 'Custom Preferences',
-                  description: 'Personalized settings tailored to your specific accessibility needs',
-                  icon: <Settings fontSize="large" />,
-                  color: '#6b7280',
-                  bgColor: 'rgba(107, 114, 128, 0.1)',
-                  borderColor: 'rgba(107, 114, 128, 0.3)'
                 }
               ].map((option) => (
                 <Grid item xs={12} sm={6} md={4} key={option.id}>
@@ -507,9 +498,8 @@ const SignUp = () => {
                   'Hearing Assistance',
                   'Motor Assistance',
                   'Simplified Interface',
-                  'Mobility Assistance',
-                  'Custom Preferences'
-                ][['visual', 'hearing', 'motor', 'cognitive', 'mobility', 'custom'].indexOf(formData.accessibilityMode)]}</strong>
+                  'Mobility Assistance'
+                ][['visual', 'hearing', 'motor', 'cognitive', 'mobility'].indexOf(formData.accessibilityMode)]}</strong>
                 <br />
                 Based on your selection, we'll customize the interface and features to best suit your needs.
               </Alert>
