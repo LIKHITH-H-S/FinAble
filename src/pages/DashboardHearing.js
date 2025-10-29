@@ -720,6 +720,22 @@ const DashboardHearing = () => {
                 <Accessibility />
               </IconButton>
             )}
+            {/* Visual Assistance Button - Only for Visual Users */}
+            {user.accessibilityMode === 'visual' && (
+              <IconButton
+                className="glass-accessibility-toggle"
+                onClick={() => navigate('/visual-assistance')}
+                aria-label="Visual Assistance"
+                sx={{
+                  borderRadius: 0,
+                  '&:hover': {
+                    backgroundColor: 'transparent'
+                  }
+                }}
+              >
+                <Accessibility />
+              </IconButton>
+            )}
             <IconButton
               className="glass-accessibility-toggle"
               onClick={handleProfileMenuOpen}

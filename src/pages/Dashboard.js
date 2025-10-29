@@ -26,8 +26,6 @@ const Dashboard = () => {
         return <DashboardVisual />;
       case 'hearing':
         return <DashboardHearing />;
-      case 'motor':
-        return <DashboardHearing />;
       case 'cognitive':
         return <DashboardCognitive />;
       case 'mobility':

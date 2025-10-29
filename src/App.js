@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
 import ElderlyAssistance from './pages/ElderlyAssistance';
 import MobilityAssistance from './pages/MobilityAssistance';
+import VisualAssistance from './pages/VisualAssistance';
 import AccessibilityProvider from './contexts/AccessibilityContext';
 
 const theme = createTheme({
@@ -69,6 +70,7 @@ function App() {
               <Route path="/profile" element={<Profile />} />
               <Route path="/elderly-assistance" element={<ElderlyAssistance />} />
               <Route path="/mobility-assistance" element={<MobilityAssistance />} />
+              <Route path="/visual-assistance" element={<VisualAssistance />} />
             </Routes>
           </Router>
         </div>

@@ -87,7 +87,6 @@ const Profile = () => {
   const modeLabel = ({
     visual: 'Visual Assistance',
     hearing: 'Hearing Assistance',
-    motor: 'Motor Assistance',
     cognitive: 'Simplified Interface',
     mobility: 'Mobility Assistance'
   }[user.accessibilityMode]) || user.accessibilityMode;

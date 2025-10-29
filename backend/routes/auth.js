@@ -38,7 +38,7 @@ router.post('/signup', [
   body('mobile').matches(/^\d{10}$/).withMessage('Please enter a valid 10-digit mobile number'),
   body('email').isEmail().normalizeEmail().withMessage('Please enter a valid email'),
   body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
-  body('accessibilityMode').optional().isIn(['visual', 'hearing', 'motor', 'cognitive', 'mobility'])
+  body('accessibilityMode').optional().isIn(['visual', 'hearing', 'cognitive', 'mobility'])
 ], async (req, res) => {
   try {
     // Check validation errors
@@ -204,7 +204,7 @@ router.get('/profile', async (req, res) => {
 // @access  Private
 router.put('/profile', [
   body('name').optional().trim().isLength({ min: 2, max: 50 }),
-  body('accessibilityMode').optional().isIn(['visual', 'hearing', 'motor', 'cognitive', 'mobility']),
+  body('accessibilityMode').optional().isIn(['visual', 'hearing', 'cognitive', 'mobility']),
   body('preferences.language').optional().isIn(['en', 'hi', 'other']),
   body('preferences.ttsSpeed').optional().isIn(['slow', 'medium', 'fast']),
   body('preferences.fontSize').optional().isIn(['small', 'medium', 'large'])

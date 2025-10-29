@@ -30,7 +30,8 @@ import {
   ListItemIcon,
   Chip,
   Alert,
-  CircularProgress
+  CircularProgress,
+  Autocomplete
 } from '@mui/material';
 import {
   ArrowBack,
@@ -161,7 +162,14 @@ const ElderlyAssistance = () => {
   const [repeatStep, setRepeatStep] = useState(1);
 
   // PIN and dialog states (keeping for potential future use)
-  const [upiPin, setUpiPin] = useState('');
+  const getStoredPin = () => {
+    try {
+      const email = localStorage.getItem('currentUserEmail') || '';
+      const byEmail = email ? localStorage.getItem(`upiPin:${email}`) : null;
+      return byEmail || localStorage.getItem('upiPin') || '';
+    } catch { return ''; }
+  };
+  const [upiPin, setUpiPin] = useState(getStoredPin());
   const [setPinOpen, setSetPinOpen] = useState(false);
   const [newPin, setNewPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
@@ -184,6 +192,103 @@ const ElderlyAssistance = () => {
   const [paymentDate, setPaymentDate] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [planAmount, setPlanAmount] = useState('');
+
+  // Quick action dialogs and inputs (reused workflows)
+  const [sendOpen, setSendOpen] = useState(false);
+  const [sendStep, setSendStep] = useState('form');
+  const [recipient, setRecipient] = useState('');
+  const [amount, setAmount] = useState('');
+  const [enteredPin, setEnteredPin] = useState('');
+  const [transferType, setTransferType] = useState('mobile');
+
+  const [rechargeOpen, setRechargeOpen] = useState(false);
+  const [prepaidStep, setPrepaidStep] = useState('number');
+  const [rechargeNumber, setRechargeNumber] = useState('');
+  const [rechargeAmount, setRechargeAmount] = useState('');
+  const [selectedPlan, setSelectedPlan] = useState(null);
+  const prepaidPlans = [
+    { id: 'p99', price: 99,   validity: '14 days',  data: '1GB total',        benefits: '' },
+    { id: 'p149', price: 149, validity: '20 days',  data: '1GB/day',         benefits: '' },
+    { id: 'p199', price: 199, validity: '28 days',  data: '1.5GB/day',       benefits: '' },
+    { id: 'p249', price: 249, validity: '28 days',  data: '2GB/day',         benefits: '' },
+    { id: 'p299', price: 299, validity: '28 days',  data: '2GB/day',         benefits: 'OTT access' },
+    { id: 'p479', price: 479, validity: '56 days',  data: '1.5GB/day',       benefits: '' },
+    { id: 'p666', price: 666, validity: '77 days',  data: '1.5GB/day',       benefits: '' },
+    { id: 'p719', price: 719, validity: '84 days',  data: '1.5GB/day',       benefits: '' },
+    { id: 'p839', price: 839, validity: '84 days',  data: '2GB/day',         benefits: 'OTT access' },
+    { id: 'p999', price: 999, validity: '84 days',  data: 'Unlimited (fair usage)', benefits: '' },
+    { id: 'p1799', price: 1799, validity: '365 days', data: '24GB total',    benefits: '' },
+  ];
+
+  const [electricityOpen, setElectricityOpen] = useState(false);
+  const [elecStep, setElecStep] = useState('biller');
+  const [selectedBiller, setSelectedBiller] = useState(null);
+  const [customerId, setCustomerId] = useState('');
+  const [billAmount, setBillAmount] = useState('');
+  const [elecPin, setElecPin] = useState('');
+  const elecBillers = [
+    { label: 'Bangalore Electricity Supply Co. Ltd (BESCOM)', group: 'Karnataka' },
+    { label: 'Chamundeshwari Electricity Supply Corp Ltd (CESCOM)', group: 'Karnataka' },
+    { label: 'Gulbarga Electricity Supply Corp Ltd (GESCOM)', group: 'Karnataka' },
+    { label: 'Hubli Electricity Supply Company Ltd (HESCOM)', group: 'Karnataka' },
+    { label: 'Hukkeri Rural Electricity Co-Operative Society Ltd', group: 'Karnataka' },
+    { label: 'India Power Prepaid Meter', group: 'Karnataka' },
+    { label: 'Mangalore Electricity Supply Company Ltd.', group: 'Karnataka' },
+  ];
+
+  const [checkBalanceOpen, setCheckBalanceOpen] = useState(false);
+  const [checkBalancePin, setCheckBalancePin] = useState('');
+
+  // Pension Tracker state
+  const [pensionOpen, setPensionOpen] = useState(false);
+  const [pensionStep, setPensionStep] = useState('form'); // 'form' | 'verify' | 'result'
+  const [issuedOffice, setIssuedOffice] = useState('');
+  const [ppoNumber, setPpoNumber] = useState('');
+  const [pensionDOB, setPensionDOB] = useState('');
+  // removed unused pensionBank/pensionAmount/nextPensionDate
+  const issuedOfficeOptions = [
+    'AGARTALA','AGRA','AHMEDABAD','AKOLA','ALLAHABAD','AMBATTUR','AMRITSAR','AURANGABAD','BANDRA(MUMBAI-I)','BANGALORE','BAREILLY','BARRACKPORE(TITAGARH)','BELLARY','BERHAMPUR','BHAGALPUR','BHARUCH','BHATINDA','BHOPAL','BHUBANESWAR','BOMMASANDRA','CHANDIGARH','CHENNAI','CHIKAMAGALUR','COIMBATORE','DARJEELING','DEHRADUN','DELHI (NORTH)','DELHI (SOUTH)','DURGAPUR','FARIDABAD','GOA','GORAKHPUR','GULBARGA','GUNTUR','GURGAON','GUWAHATI','GWALIOR','HALDWANI','HOWRAH',
+    'HUBLI','HYDERABAD','INDORE','JABALPUR','JAIPUR','JALANDHAR','JALPAIGURI','JAMMU','JAMSHEDPUR','JANGIPUR','JODHPUR','K R PURAM (WHITEFIELD)','KADAPA','KANNUR','KANPUR','KARIMNAGAR','KARNAL','KEONJHAR','KOCHI (COCHIN)','KOLHAPUR','KOLKATA','KOLLAM','KOTA','KOTTAYAM','KOZHIKODE (CALICUT)','KUKATPALLI','LAXMI NAGAR','LUCKNOW','LUDHIANA','MADURAI','MALAD (KANDIVALI)','MANGALORE','MEERUT','MUZAFFARPUR','MYSORE','MYSORE ROAD','NAGERCOIL','NAGPUR','NARODA','NASIK','NIZAMABAD','NOIDA','PARK STREET','PATANCHERU','PATNA','PEENYA','PONDICHERRY','PORT BLAIR','PUNE','RAICHUR','RAIPUR (CHATTISGARH)','RAJAMUNDRY','RAJKOT','RANCHI','ROHTAK','ROURKELA','SAGAR','SALEM','SHILLONG','SHIMLA','SHIMOGA','SIDDIPET','SILIGURI','SOLHAPUR','SRINAGAR','SURAT','TAMBARAM','THANE (MUMBAI-II)','THIRUVANANTHAPURAM(TRIVENDRUM)','TINSUKIA','TIRUNELVELI','TRICHY','UDAIPUR','UDUPPI','UJJAIN','VADODARA','VAPI','VARANASI','VASHI','VATWA','VEELORE','VISHAKAPATNAM','WARANGAL'
+  ];
+
+  // Pension verification/info state and helpers
+  const [verifBank, setVerifBank] = useState('');
+  const [verifAccount, setVerifAccount] = useState('');
+  const [verifType, setVerifType] = useState('');
+  const [holderName, setHolderName] = useState('');
+  const [lastPensionAmount, setLastPensionAmount] = useState('');
+  const [lastCreditedDate, setLastCreditedDate] = useState('');
+  const [nextExpectedDate, setNextExpectedDate] = useState('');
+
+  const formatDDMMYYYY = (d) => {
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}-${mm}-${yyyy}`;
+  };
+
+  const preparePensionVerification = () => {
+    const banks = ['SBI', 'HDFC', 'ICICI', 'AXIS', 'PNB', 'BOB', 'CANARA', 'UNION BANK'];
+    const types = ['Central', 'State', 'Private'];
+    const names = ['Ramesh Kumar', 'Savitri Devi', 'Anil Sharma', 'Lakshmi Narayan', 'Vijaya Kumari', 'Suresh Rao'];
+    const bank = banks[Math.floor(Math.random() * banks.length)];
+    const acct = `xxxx${Math.floor(1000 + Math.random() * 9000)}`;
+    const pType = types[Math.floor(Math.random() * types.length)];
+    const name = names[Math.floor(Math.random() * names.length)];
+    const amt = Math.floor(8000 + Math.random() * 37000);
+    const lastDaysAgo = Math.floor(Math.random() * 30) + 1;
+    const lastDate = new Date();
+    lastDate.setDate(lastDate.getDate() - lastDaysAgo);
+    const nextDate = new Date(lastDate);
+    nextDate.setMonth(nextDate.getMonth() + 1);
+    setVerifBank(bank);
+    setVerifAccount(acct);
+    setVerifType(pType);
+    setHolderName(name);
+    setLastPensionAmount(`₹${amt.toLocaleString('en-IN')}`);
+    setLastCreditedDate(formatDDMMYYYY(lastDate));
+    setNextExpectedDate(formatDDMMYYYY(nextDate));
+  };
 
   // Load initial data when component mounts
   useEffect(() => {
@@ -318,9 +423,14 @@ const ElderlyAssistance = () => {
       description: 'Get reminders for upcoming bills and payments'
     },
     {
-      title: 'Repeat Last Transaction',
+      title: 'Pension Tracker',
+      icon: <Schedule sx={{ fontSize: '3rem', color: '#8b5cf6' }} />,
+      description: 'Track next pension date and mark receipt'
+    },
+    {
+      title: 'Repeat Regular Transaction',
       icon: <Refresh sx={{ fontSize: '3rem', color: '#2196f3' }} />,
-      description: 'Repeat your most recent payment with PIN verification'
+      description: 'Quickly do regular actions: Recharge, Send, Bills, Balance'
     }
   ];
 
@@ -816,7 +926,10 @@ const ElderlyAssistance = () => {
                     handlePlanPayments();
                   } else if (option.title === 'Bill Reminder') {
                     handleBillReminder();
-                  } else if (option.title === 'Repeat Last Transaction') {
+                  } else if (option.title === 'Pension Tracker') {
+                    setPensionStep('form');
+                    setPensionOpen(true);
+                  } else if (option.title === 'Repeat Regular Transaction') {
                     handleRepeatTransaction();
                   } else if (option.title === 'Trusted Contact') {
                     setShowTrustedContact(true);
@@ -1119,6 +1232,317 @@ const ElderlyAssistance = () => {
         </DialogActions>
       </Dialog>
 
+      {/* Pension Tracker Dialog */}
+      <Dialog
+        open={pensionOpen}
+        onClose={() => setPensionOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { backgroundColor: 'rgba(248, 249, 250, 0.95)', color: '#000' } }}
+      >
+        <DialogTitle>
+          <Typography variant="h6" sx={{ fontWeight: 600, color: '#000' }}>Pension Tracker</Typography>
+        </DialogTitle>
+        <DialogContent>
+          {pensionStep === 'form' && (
+            <Box>
+              <Autocomplete
+                options={issuedOfficeOptions}
+                value={issuedOffice}
+                onChange={(e, val) => setIssuedOffice(val || '')}
+                renderInput={(params) => (
+                  <TextField {...params} label="Issued Office" variant="filled" InputLabelProps={{ sx: { color: '#000' } }} InputProps={{ ...params.InputProps, disableUnderline: true, sx: { color: '#000' } }} />
+                )}
+                ListboxProps={{ sx: { bgcolor: '#fff', '& li': { color: '#000' } } }}
+                slotProps={{ paper: { sx: { bgcolor: '#fff', color: '#000' } }, popper: { sx: { '& .MuiAutocomplete-option': { color: '#000' } } } }}
+                fullWidth
+                sx={{ mb: 2, '& .MuiAutocomplete-option': { color: '#000' } }}
+              />
+              <TextField
+                fullWidth
+                variant="filled"
+                label="PPO Number"
+                value={ppoNumber}
+                onChange={(e) => setPpoNumber(e.target.value.toUpperCase().slice(0, 20))}
+                InputLabelProps={{ sx: { color: '#000' } }}
+                InputProps={{ disableUnderline: true, sx: { color: '#000' } }}
+                sx={{ mb: 2 }}
+              />
+              <TextField
+                fullWidth
+                variant="filled"
+                type="date"
+                label="Date of Birth"
+                value={pensionDOB}
+                onChange={(e) => setPensionDOB(e.target.value)}
+                InputLabelProps={{ shrink: true, sx: { color: '#000' } }}
+                InputProps={{ disableUnderline: true, sx: { color: '#000' } }}
+                sx={{ mb: 1 }}
+              />
+            </Box>
+          )}
+          {pensionStep === 'verify' && (
+            <Box>
+              <Typography sx={{ mb: 2, color: '#000', fontWeight: 600 }}>Verify your details</Typography>
+              <Card variant="outlined" sx={{ p: 2, backgroundColor: 'rgba(255,255,255,0.9)' }}>
+                <Typography sx={{ mb: 1, color: '#000' }}>Bank: {verifBank}</Typography>
+                <Typography sx={{ mb: 1, color: '#000' }}>Account: {verifAccount}</Typography>
+                <Typography sx={{ color: '#000' }}>Pension Type: {verifType}</Typography>
+              </Card>
+              <Typography sx={{ mt: 2, color: '#000', fontWeight: 600 }}>Is this you?</Typography>
+            </Box>
+          )}
+          {pensionStep === 'result' && (
+            <Box>
+              <Typography sx={{ mb: 2, color: '#000', fontWeight: 600 }}>Pension Details</Typography>
+              <Card variant="outlined" sx={{ p: 2, backgroundColor: 'rgba(255,255,255,0.9)' }}>
+                <Typography sx={{ mb: 1, color: '#000' }}>Pension Holder Name: {holderName}</Typography>
+                <Typography sx={{ mb: 1, color: '#000' }}>Last Pension Amount: {lastPensionAmount}</Typography>
+                <Typography sx={{ mb: 1, color: '#000' }}>Last Credited Date: {lastCreditedDate}</Typography>
+                <Typography sx={{ mb: 1, color: '#000' }}>Next Expected Date: {nextExpectedDate}</Typography>
+                <Typography sx={{ color: '#000' }}>Linked Bank Account: {verifBank} {verifAccount}</Typography>
+              </Card>
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPensionOpen(false)} variant="outlined">Close</Button>
+          {pensionStep === 'form' && (
+            <Button
+              variant="contained"
+              onClick={() => { preparePensionVerification(); setPensionStep('verify'); }}
+              disabled={!issuedOffice || !ppoNumber || !pensionDOB}
+            >
+              Continue
+            </Button>
+          )}
+          {pensionStep === 'verify' && (
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <Button variant="outlined" color="error" onClick={() => { setPensionOpen(false); setPensionStep('form'); setIssuedOffice(''); setPpoNumber(''); setPensionDOB(''); }}>No</Button>
+              <Button variant="contained" color="success" onClick={() => setPensionStep('result')}>Yes</Button>
+            </Box>
+          )}
+          {pensionStep === 'result' && (
+            <Button variant="contained" onClick={() => { setPensionOpen(false); setPensionStep('form'); setIssuedOffice(''); setPpoNumber(''); setPensionDOB(''); }}>Done</Button>
+          )}
+        </DialogActions>
+      </Dialog>
+
+      {/* Send Money to Number Dialog */}
+      <Dialog
+        open={sendOpen}
+        onClose={() => setSendOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { backgroundColor: 'rgba(248, 249, 250, 0.95)', color: '#000' } }}
+      >
+        <DialogTitle>
+          <Typography variant="h6" sx={{ fontWeight: 600, color: '#000' }}>Send Money to Number</Typography>
+        </DialogTitle>
+        <DialogContent>
+          {sendStep === 'form' && (
+            <Box>
+              <TextField fullWidth variant="filled" InputLabelProps={{ sx: { color: '#000' } }} InputProps={{ disableUnderline: true, sx: { color: '#000' } }} label="Mobile Number" value={recipient} onChange={(e) => setRecipient(e.target.value.replace(/\D/g, '').slice(0,10))} sx={{ mb: 2 }} />
+              <TextField fullWidth variant="filled" InputLabelProps={{ sx: { color: '#000' } }} InputProps={{ disableUnderline: true, sx: { color: '#000' } }} label="Amount (₹)" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} sx={{ mb: 2 }} />
+              <TextField fullWidth variant="filled" InputLabelProps={{ sx: { color: '#000' } }} InputProps={{ disableUnderline: true, sx: { color: '#000' } }} label="UPI PIN" type="password" value={enteredPin} onChange={(e) => setEnteredPin(e.target.value)} />
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setSendOpen(false)} variant="outlined">Cancel</Button>
+          <Button variant="contained" onClick={() => {
+            const amt = parseFloat(amount);
+            if (!recipient || recipient.length !== 10) return;
+            if (!amt || amt <= 0) return;
+            if (upiPin && enteredPin !== upiPin) return;
+            if (amt > balance) return;
+            setBalance(prev => prev - amt);
+            const t = {
+              id: Date.now(),
+              type: 'Money Transfer',
+              amount: amt,
+              recipient: recipient,
+              date: new Date().toLocaleDateString(),
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              status: 'completed'
+            };
+            setRecentTransactions(prev => [t, ...prev.slice(0, 3)]);
+            localStorage.setItem('userBalance', String(balance - amt));
+            localStorage.setItem('recentTransactions', JSON.stringify([t, ...recentTransactions.slice(0, 3)]));
+            setSendOpen(false);
+            setRecipient(''); setAmount(''); setEnteredPin('');
+          }}>Send</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Electricity Bill Dialog */}
+      <Dialog
+        open={electricityOpen}
+        onClose={() => setElectricityOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { backgroundColor: 'rgba(248, 249, 250, 0.95)', color: '#000' } }}
+      >
+        <DialogTitle>
+          <Typography variant="h6" sx={{ fontWeight: 600, color: '#000' }}>Electricity Bill</Typography>
+        </DialogTitle>
+        <DialogContent>
+          {elecStep === 'biller' && (
+            <Box>
+              <Typography sx={{ mb: 1, color: '#555', fontWeight: 600 }}>Billers in Karnataka</Typography>
+              <Autocomplete
+                options={elecBillers}
+                groupBy={(option) => option.group}
+                getOptionLabel={(option) => option.label}
+                value={selectedBiller}
+                onChange={(e, val) => setSelectedBiller(val)}
+                renderInput={(params) => (
+                  <TextField {...params} label="Search biller" variant="filled" InputLabelProps={{ sx: { color: '#000' } }} InputProps={{ ...params.InputProps, disableUnderline: true, sx: { color: '#000' } }} />
+                )}
+                fullWidth
+              />
+            </Box>
+          )}
+          {elecStep === 'customer' && (
+            <Box>
+              <Typography sx={{ mb: 1 }}>Biller: {selectedBiller?.label}</Typography>
+              <TextField fullWidth variant="filled" InputLabelProps={{ sx: { color: '#000' } }} InputProps={{ disableUnderline: true, sx: { color: '#000' } }} label="Customer ID" value={customerId} onChange={(e) => setCustomerId(e.target.value.replace(/\s/g, '').slice(0, 20))} />
+            </Box>
+          )}
+          {elecStep === 'pin' && (
+            <Box>
+              <Typography sx={{ mb: 2 }}>Paying {selectedBiller?.label}</Typography>
+              <Typography sx={{ mb: 2 }}>Customer ID: {customerId} • Bill Amount: ₹{billAmount}</Typography>
+              <TextField fullWidth variant="filled" InputLabelProps={{ sx: { color: '#000' } }} InputProps={{ disableUnderline: true, sx: { color: '#000' } }} label="UPI PIN" type="password" value={elecPin} onChange={(e) => setElecPin(e.target.value)} />
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setElectricityOpen(false)} variant="outlined">Cancel</Button>
+          {elecStep === 'biller' && (
+            <Button variant="contained" disabled={!selectedBiller} onClick={() => setElecStep('customer')}>Continue</Button>
+          )}
+          {elecStep === 'customer' && (
+            <Button variant="contained" disabled={!customerId} onClick={() => {
+              const random = Math.floor(Math.random() * (2000 - 150 + 1)) + 150;
+              setBillAmount(String(random));
+              setElecStep('pin');
+            }}>Fetch Bill</Button>
+          )}
+          {elecStep === 'pin' && (
+            <Button variant="contained" disabled={!elecPin} onClick={() => {
+              const amt = parseFloat(billAmount);
+              if (!amt || amt <= 0) return;
+              if (upiPin && elecPin !== upiPin) return;
+              if (amt > balance) return;
+              setBalance(prev => prev - amt);
+              const t = {
+                id: Date.now(),
+                type: 'Electricity Bill',
+                amount: amt,
+                recipient: selectedBiller?.label || 'Electricity',
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                status: 'completed'
+              };
+              setRecentTransactions(prev => [t, ...prev.slice(0, 3)]);
+              localStorage.setItem('userBalance', String(balance - amt));
+              localStorage.setItem('recentTransactions', JSON.stringify([t, ...recentTransactions.slice(0, 3)]));
+              setElectricityOpen(false);
+              setElecStep('biller'); setSelectedBiller(null); setCustomerId(''); setBillAmount(''); setElecPin('');
+            }}>Pay ₹{billAmount}</Button>
+          )}
+        </DialogActions>
+      </Dialog>
+
+      {/* Mobile Recharge Dialog */}
+      <Dialog
+        open={rechargeOpen}
+        onClose={() => setRechargeOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { backgroundColor: 'rgba(248, 249, 250, 0.95)', color: '#000' } }}
+      >
+        <DialogTitle>
+          <Typography variant="h6" sx={{ fontWeight: 600, color: '#000' }}>Mobile Recharge</Typography>
+        </DialogTitle>
+        <DialogContent>
+          {prepaidStep === 'number' && (
+            <Box>
+              <TextField fullWidth variant="filled" InputLabelProps={{ sx: { color: '#000' } }} InputProps={{ disableUnderline: true, sx: { color: '#000' } }} label="Phone Number" value={rechargeNumber} onChange={(e) => setRechargeNumber(e.target.value.replace(/\D/g, '').slice(0,10))} sx={{ mb: 2 }} />
+              <Typography variant="body2" sx={{ color: '#555' }}>Enter a 10-digit mobile number to view plans.</Typography>
+            </Box>
+          )}
+          {prepaidStep === 'plans' && (
+            <Box sx={{ maxHeight: 360, overflowY: 'auto' }}>
+              {prepaidPlans.map(plan => (
+                <Card key={plan.id} variant="outlined" sx={{ mb: 1.5 }}>
+                  <CardContent sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Box>
+                      <Typography sx={{ fontWeight: 700 }}>₹{plan.price}</Typography>
+                      <Typography variant="body2" color="text.secondary">Validity: {plan.validity} • Data: {plan.data}{plan.benefits ? ` • ${plan.benefits}` : ''}</Typography>
+                    </Box>
+                    <Button variant="contained" size="small" onClick={() => { setSelectedPlan(plan); setRechargeAmount(String(plan.price)); setPrepaidStep('pin'); }}>Select</Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </Box>
+          )}
+          {prepaidStep === 'pin' && (
+            <Box>
+              <Typography sx={{ mb: 2, color: '#000' }}>Recharge {rechargeNumber} with plan ₹{rechargeAmount} ({selectedPlan?.validity}, {selectedPlan?.data})</Typography>
+              <TextField fullWidth variant="filled" InputLabelProps={{ sx: { color: '#000' } }} InputProps={{ disableUnderline: true, sx: { color: '#000' } }} label="UPI PIN" type="password" value={enteredPin} onChange={(e) => setEnteredPin(e.target.value)} />
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setRechargeOpen(false)} variant="outlined">Cancel</Button>
+          {prepaidStep === 'number' && (
+            <Button variant="contained" disabled={rechargeNumber.length !== 10} onClick={() => setPrepaidStep('plans')}>View Plans</Button>
+          )}
+          {prepaidStep === 'plans' && (
+            <Button variant="contained" disabled={!selectedPlan} onClick={() => setPrepaidStep('pin')}>Continue</Button>
+          )}
+          {prepaidStep === 'pin' && (
+            <Button variant="contained" onClick={() => {
+              const amt = parseFloat(rechargeAmount);
+              if (!rechargeNumber || !amt || amt <= 0) return;
+              if (upiPin && enteredPin !== upiPin) { return; }
+              if (amt > balance) { return; }
+              setBalance(prev => prev - amt);
+              const t = { id: Date.now(), type: 'Mobile Recharge', amount: amt, recipient: rechargeNumber, date: new Date().toLocaleDateString(), time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), status: 'completed' };
+              setRecentTransactions(prev => [t, ...prev.slice(0, 3)]);
+              localStorage.setItem('userBalance', String(balance - amt));
+              localStorage.setItem('recentTransactions', JSON.stringify([t, ...recentTransactions.slice(0, 3)]));
+              setRechargeOpen(false);
+              setRechargeNumber(''); setRechargeAmount(''); setEnteredPin(''); setSelectedPlan(null); setPrepaidStep('number');
+            }}>Pay ₹{rechargeAmount}</Button>
+          )}
+        </DialogActions>
+      </Dialog>
+
+      {/* Check Balance Dialog */}
+      <Dialog
+        open={checkBalanceOpen}
+        onClose={() => setCheckBalanceOpen(false)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ sx: { backgroundColor: 'rgba(248, 249, 250, 0.95)', color: '#000' } }}
+      >
+        <DialogTitle>
+          <Typography variant="h6" sx={{ fontWeight: 600, color: '#000' }}>Check Balance</Typography>
+        </DialogTitle>
+        <DialogContent>
+          <TextField fullWidth variant="filled" InputLabelProps={{ sx: { color: '#000' } }} InputProps={{ disableUnderline: true, sx: { color: '#000' } }} label="UPI PIN" type="password" value={checkBalancePin} onChange={(e) => setCheckBalancePin(e.target.value)} sx={{ mb: 2 }} />
+          {(!upiPin || checkBalancePin === upiPin) && (
+            <Typography sx={{ color: '#000' }}>Your current balance is ₹{balance}</Typography>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => { setCheckBalancePin(''); setCheckBalanceOpen(false); }}>Close</Button>
+        </DialogActions>
+      </Dialog>
+
       {/* My Plans Dialog */}
       <Dialog
         open={myPlansDialogOpen}
@@ -1206,7 +1630,7 @@ const ElderlyAssistance = () => {
         </DialogActions>
       </Dialog>
 
-      {/* Repeat Transaction Dialog */}
+      {/* Repeat Regular Transaction Dialog */}
       <Dialog
         open={repeatDialogOpen}
         onClose={() => setRepeatDialogOpen(false)}
@@ -1224,117 +1648,39 @@ const ElderlyAssistance = () => {
       >
         <DialogTitle>
           <Typography variant="h6" sx={{ fontWeight: 600, color: '#000' }}>
-            🔄 Repeat Last Transaction
+            🔁 Repeat Regular Transaction
           </Typography>
         </DialogTitle>
         <DialogContent>
           <Typography variant="body1" sx={{ mb: 3, color: '#333' }}>
-            Your most recent transaction:
+            Choose what you want to do:
           </Typography>
-
-          {transactionsLoading && (
-            <Box sx={{ textAlign: 'center', py: 4 }}>
-              <Typography variant="h6" sx={{ color: '#2196f3', mb: 2 }}>
-                🔄 Loading transaction history...
-              </Typography>
-              <Typography variant="body2" sx={{ color: '#666' }}>
-                Please wait while we fetch your recent transactions.
-              </Typography>
-            </Box>
-          )}
-
-          {transactionsError && (
-            <Alert severity="warning" sx={{ mb: 3 }}>
-              <Typography variant="body2">
-                {transactionsError}
-              </Typography>
-              <Typography variant="body2" sx={{ mt: 1 }}>
-                Using local transaction history as backup.
-              </Typography>
-            </Alert>
-          )}
-
-          {(() => {
-            // Get the most recent transaction - prefer API data, fallback to localStorage
-            const lastApiTransaction = apiTransactions[0];
-            const lastLocalTransaction = recentTransactions.filter(transaction =>
-              transaction.amount > 0 &&
-              transaction.status === 'completed' &&
-              (transaction.type.includes('Bill') ||
-               transaction.type.includes('Recharge') ||
-               transaction.type.includes('Transfer') ||
-               transaction.type.includes('Payment') ||
-               transaction.type.includes('Ticket'))
-            )[0];
-
-            // Use API transaction if available, otherwise fallback to localStorage
-            const lastTransaction = lastApiTransaction || lastLocalTransaction;
-
-            if (!lastTransaction) {
-              return (
-                <Alert severity="info">
-                  <Typography variant="body1" sx={{ mb: 2 }}>
-                    📋 No recent transactions found!
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    To see your transaction history here, you can:
-                  </Typography>
-                  <Typography variant="body2" component="div" sx={{ pl: 2 }}>
-                    • Make a payment using "Plan Payments" above<br/>
-                    • Or check the main Dashboard for your transaction history
-                  </Typography>
-                </Alert>
-              );
-            }
-
-            return (
-              <Card
-                onClick={() => handleRepeatSelectedTransaction(lastTransaction)}
-                sx={{
-                  cursor: 'pointer',
-                  p: 4,
-                  textAlign: 'center',
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  border: '3px solid #2196f3',
-                  borderRadius: 3,
-                  backdropFilter: 'blur(10px)',
-                  boxShadow: '0 8px 25px rgba(33, 150, 243, 0.2)',
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                    borderColor: '#1976d2',
-                    backgroundColor: 'rgba(33, 150, 243, 0.1)',
-                    boxShadow: '0 12px 35px rgba(33, 150, 243, 0.4)',
-                    transform: 'translateY(-3px)'
-                  }
-                }}
-              >
-                <Typography variant="h4" sx={{ fontSize: '3rem', mb: 3, color: '#2196f3' }}>
-                  {lastTransaction.type === 'Mobile Recharge' ? '📱' :
-                   lastTransaction.type === 'Electricity Bill' ? '⚡' :
-                   lastTransaction.type === 'Money Transfer' ? '💰' :
-                   lastTransaction.type === 'Railway Ticket' ? '🎫' :
-                   lastTransaction.type === 'Flight Ticket' ? '✈️' :
-                   lastTransaction.type === 'UPI Payment' ? '🏦' :
-                   lastTransaction.type === 'Payment' ? '💳' : '💸'}
-                </Typography>
-                <Typography variant="h5" sx={{ fontWeight: 700, color: '#333', mb: 2 }}>
-                  {lastTransaction.type}
-                </Typography>
-                <Typography variant="h4" sx={{ color: '#4caf50', fontWeight: 700, mb: 2 }}>
-                  ₹{lastTransaction.amount}
-                </Typography>
-                <Typography variant="body1" sx={{ color: '#666', mb: 1 }}>
-                  to {lastTransaction.recipient}
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#999' }}>
-                  {lastTransaction.date} at {lastTransaction.time}
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#2196f3', mt: 2, fontWeight: 600 }}>
-                  👆 Click to repeat this transaction
-                </Typography>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6} md={3}>
+              <Card onClick={() => { setRechargeOpen(true); setPrepaidStep('number'); setRechargeNumber(''); setRechargeAmount(''); setEnteredPin(''); setSelectedPlan(null); setRepeatDialogOpen(false); }} sx={{ cursor: 'pointer', p: 3, textAlign: 'center', backgroundColor: 'rgba(255,255,255,0.95)', border: '1px solid #ddd' }}>
+                <Typography variant="h4" sx={{ mb: 1 }}>📱</Typography>
+                <Typography variant="h6" sx={{ color: '#000' }}>Mobile Recharge</Typography>
               </Card>
-            );
-          })()}
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <Card onClick={() => { setTransferType('mobile'); setSendOpen(true); setSendStep('form'); setRecipient(''); setAmount(''); setEnteredPin(''); setRepeatDialogOpen(false); }} sx={{ cursor: 'pointer', p: 3, textAlign: 'center', backgroundColor: 'rgba(255,255,255,0.95)', border: '1px solid #ddd' }}>
+                <Typography variant="h4" sx={{ mb: 1 }}>💸</Typography>
+                <Typography variant="h6" sx={{ color: '#000' }}>Send Money</Typography>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <Card onClick={() => { setElectricityOpen(true); setElecStep('biller'); setSelectedBiller(null); setCustomerId(''); setBillAmount(''); setElecPin(''); setRepeatDialogOpen(false); }} sx={{ cursor: 'pointer', p: 3, textAlign: 'center', backgroundColor: 'rgba(255,255,255,0.95)', border: '1px solid #ddd' }}>
+                <Typography variant="h4" sx={{ mb: 1 }}>⚡</Typography>
+                <Typography variant="h6" sx={{ color: '#000' }}>Electricity Bill</Typography>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <Card onClick={() => { setCheckBalanceOpen(true); setCheckBalancePin(''); setRepeatDialogOpen(false); }} sx={{ cursor: 'pointer', p: 3, textAlign: 'center', backgroundColor: 'rgba(255,255,255,0.95)', border: '1px solid #ddd' }}>
+                <Typography variant="h4" sx={{ mb: 1 }}>🏦</Typography>
+                <Typography variant="h6" sx={{ color: '#000' }}>Check Balance</Typography>
+              </Card>
+            </Grid>
+          </Grid>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setRepeatDialogOpen(false)} variant="outlined">

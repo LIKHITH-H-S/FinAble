@@ -18,7 +18,7 @@ import {
   Checkbox,
   LinearProgress
 } from '@mui/material';
-import { ArrowBack, Person, Email, Phone, Lock, CheckCircle, Visibility, Hearing, Accessible, Psychology, Elderly } from '@mui/icons-material';
+import { ArrowBack, Person, Email, Phone, Lock, CheckCircle, Visibility, Hearing, Psychology, Elderly } from '@mui/icons-material';
 import { useAccessibility } from '../contexts/AccessibilityContext';
 import { authAPI } from '../services/api';
 
@@ -389,15 +389,6 @@ const SignUp = () => {
                   borderColor: 'rgba(236, 72, 153, 0.3)'
                 },
                 {
-                  id: 'motor',
-                  title: 'Motor Assistance',
-                  description: 'Gesture controls, voice commands, and adaptive interface',
-                  icon: <Accessible fontSize="large" />,
-                  color: '#10b981',
-                  bgColor: 'rgba(16, 185, 129, 0.1)',
-                  borderColor: 'rgba(16, 185, 129, 0.3)'
-                },
-                {
                   id: 'cognitive',
                   title: 'Simplified Interface',
                   description: 'Streamlined design with clear instructions and reduced complexity',
@@ -416,7 +407,7 @@ const SignUp = () => {
                   borderColor: 'rgba(139, 92, 246, 0.3)'
                 }
               ].map((option) => (
-                <Grid item xs={12} sm={6} md={4} key={option.id}>
+                <Grid item xs={12} sm={6} md={6} key={option.id}>
                   <Card
                     className="glass-card"
                     onClick={() => setFormData(prev => ({ ...prev, accessibilityMode: option.id }))}
@@ -493,13 +484,12 @@ const SignUp = () => {
                   borderRadius: 2
                 }}
               >
-                Selected: <strong>{[
-                  'Visual Assistance',
-                  'Hearing Assistance',
-                  'Motor Assistance',
-                  'Simplified Interface',
-                  'Mobility Assistance'
-                ][['visual', 'hearing', 'motor', 'cognitive', 'mobility'].indexOf(formData.accessibilityMode)]}</strong>
+                Selected: <strong>{
+                  formData.accessibilityMode === 'visual' ? 'Visual Assistance' :
+                  formData.accessibilityMode === 'hearing' ? 'Hearing Assistance' :
+                  formData.accessibilityMode === 'cognitive' ? 'Simplified Interface' :
+                  formData.accessibilityMode === 'mobility' ? 'Mobility Assistance' : 'Visual Assistance'
+                }</strong>
                 <br />
                 Based on your selection, we'll customize the interface and features to best suit your needs.
               </Alert>

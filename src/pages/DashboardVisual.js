@@ -603,6 +603,21 @@ const DashboardVisual = () => {
             FinAble
           </Typography>
           <Box sx={{ display: 'flex', gap: 1 }}>
+            {/* Visual Assistance Button - Always visible on Visual Dashboard */}
+            <IconButton
+              className="glass-accessibility-toggle"
+              onClick={() => navigate('/visual-assistance')}
+              aria-label="Visual Assistance"
+              sx={{
+                borderRadius: 0,
+                color: '#ffffff',
+                '&:hover': {
+                  backgroundColor: 'transparent'
+                }
+              }}
+            >
+              <Accessibility />
+            </IconButton>
             {/* Elderly Assistance Button - Only for Cognitive Users */}
             {user.accessibilityMode === 'cognitive' && (
               <IconButton

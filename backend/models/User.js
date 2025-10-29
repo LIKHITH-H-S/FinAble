@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema({
   },
   accessibilityMode: {
     type: String,
-    enum: ['visual', 'hearing', 'motor', 'cognitive', 'mobility', 'custom'],
+    enum: ['visual', 'hearing', 'cognitive', 'mobility'],
     default: 'visual'
   },
   preferences: {
