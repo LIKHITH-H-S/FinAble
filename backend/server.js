@@ -60,41 +60,54 @@ app.use('*', (req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
 
-// Connect to MongoDB (Atlas) - Optional for development
-const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/finable';
+// Connect to MongoDB Atlas (required)
+const mongoUri = process.env.MONGODB_URI;
 const jwtSecret = process.env.JWT_SECRET || 'fallback-secret-key-for-development-only';
 
 if (!process.env.MONGODB_URI) {
-  console.warn('⚠️  MONGODB_URI not set. Using local MongoDB fallback. For production, please set MONGODB_URI in .env file.');
+  console.error('❌ MONGODB_URI not set. Please set MONGODB_URI in .env file to connect to MongoDB Atlas.');
+  console.error('   Example: MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/finable?retryWrites=true&w=majority');
+  process.exit(1);
 }
 
 if (!process.env.JWT_SECRET) {
   console.warn('⚠️  JWT_SECRET not set. Using fallback key. For production, please set JWT_SECRET in .env file.');
 }
 
-// Try to connect to MongoDB, but don't fail if it's not available
-if (process.env.MONGODB_URI) {
-  mongoose.connect(mongoUri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
-  .then(() => {
-    console.log('✅ Connected to MongoDB');
-    startServer();
-  })
-  .catch((error) => {
-    console.error('❌ MongoDB connection error:', error);
-    console.log('🚀 Starting server in development mode without database...');
-    startServer();
-  });
-} else {
-  console.log('🚀 Starting server in development mode without database...');
+// Connect to MongoDB Atlas
+mongoose.connect(mongoUri, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+})
+.then(() => {
+  console.log('✅ Connected to MongoDB Atlas');
   startServer();
-}
+})
+.catch((error) => {
+  console.error('❌ MongoDB Atlas connection error:', error.message);
+  console.error('   Please check your MONGODB_URI in .env file');
+  console.error('   Make sure your IP address is whitelisted in MongoDB Atlas');
+  process.exit(1);
+});
 
 function startServer() {
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`🚀 FinAble Backend running on port ${PORT}`);
+  });
+
+  server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`❌ Port ${PORT} is already in use.`);
+      console.error(`   Please either:`);
+      console.error(`   1. Stop the other process using port ${PORT}`);
+      console.error(`   2. Change PORT in .env file`);
+      console.error(`   3. On Windows, run: netstat -ano | findstr :${PORT} to find the process ID`);
+      console.error(`      Then run: taskkill /PID <process_id> /F to kill it`);
+      process.exit(1);
+    } else {
+      console.error('❌ Server error:', error);
+      process.exit(1);
+    }
   });
 }
 

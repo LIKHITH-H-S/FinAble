@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import DashboardVisual from './DashboardVisual';
 import DashboardHearing from './DashboardHearing';
 import DashboardCognitive from './DashboardCognitive';
+import DashboardMobility from './DashboardMobility';
+import DashboardMotor from './DashboardMotor';
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -29,7 +31,9 @@ const Dashboard = () => {
       case 'cognitive':
         return <DashboardCognitive />;
       case 'mobility':
-        return <DashboardHearing />;
+        return <DashboardMobility />;
+      case 'motor':
+        return <DashboardMotor />;
       default:
         return <DashboardVisual />;
     }
